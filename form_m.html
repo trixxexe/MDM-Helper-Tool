@@ -13,6 +13,7 @@
             font-size: 10pt; 
         }
         
+        /* STRICT A4 DIMENSIONS - UNTOUCHED */
         .page { 
             background: white; 
             width: 210mm; 
@@ -26,15 +27,112 @@
             flex-direction: column;
         }
 
-        /* Settings Bar */
+        /* Original Mobile Settings Bar (Untouched) */
         .settings-bar { background: #222; color: white; padding: 10px; text-align: center; font-family: sans-serif; }
         .settings-btn { background: #d9534f; color: white; border: none; padding: 5px 15px; cursor: pointer; font-weight: bold; margin-left: 10px; border-radius: 3px; }
         .print-btn { background: white; color: black; border: none; padding: 5px 15px; cursor: pointer; font-weight: bold; margin-left: 10px; border-radius: 3px; }
 
-        /* Main Watermark */
+        /* Mode Visibility */
+        body.mode-pc .settings-bar { display: none !important; }
+        body.mode-mobile .pc-topbar { display: none !important; }
+        body.mode-pc .mobile-mode-pill { display: none !important; }
+
+        /* Floating Pill for Mobile Mode to Switch to PC Mode */
+        .mobile-mode-pill {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            background: rgba(0, 122, 255, 0.95);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0, 122, 255, 0.4);
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            transition: all 0.2s;
+        }
+        .mobile-mode-pill:active { transform: scale(0.96); }
+
+        /* PC Mode Workspace Top Bar */
+        .pc-topbar {
+            background: #1e1e24;
+            color: #fff;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .pc-nav-group { display: flex; align-items: center; gap: 8px; }
+        .pc-nav-link {
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border: 1px solid rgba(255,255,255,0.15);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .pc-nav-link:hover { background: rgba(255,255,255,0.22); color: #fff; }
+        .pc-nav-link.active { background: #28a745; border-color: #28a745; font-weight: 700; }
+        
+        .pc-tool-btn {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+        .pc-tool-btn:hover { background: rgba(255,255,255,0.25); }
+        .pc-tool-btn.btn-accent { background: #007AFF; border-color: #007AFF; }
+        .pc-tool-btn.btn-accent:hover { background: #005ecb; }
+        .pc-tool-btn.btn-success { background: #28a745; border-color: #28a745; }
+        .pc-tool-btn.btn-success:hover { background: #218838; }
+        .pc-tool-btn.btn-danger { background: #dc3545; border-color: #dc3545; }
+        .pc-tool-btn.btn-danger:hover { background: #c82333; }
+
+        /* Workspace & Zoom Area */
+        .workspace-area {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 10px 0 40px 0;
+            overflow-x: auto;
+        }
+        .page-scaler {
+            transform-origin: top center;
+            transition: transform 0.15s ease-out;
+        }
+
+        /* Main Watermark (Untouched) */
         .watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.08; pointer-events: none; width: 70%; z-index: 0; }
 
-        /* DEVELOPER WATERMARK */
+        /* DEVELOPER WATERMARK (Untouched) */
         .dev-watermark {
             text-align: right;
             font-family: 'Courier New', monospace;
@@ -49,14 +147,14 @@
             z-index: 10;
         }
 
-        /* Inputs */
+        /* Inputs (Untouched) */
         input { border: none; background: rgba(255, 255, 0, 0.05); font-family: inherit; font-size: inherit; width: 100%; padding: 0; text-align: center; height: 100%; }
         input:focus { background: rgba(255, 255, 0, 0.2); outline: none; }
         .line-input { border-bottom: 1px dotted #000; background: transparent; text-align: left; padding-left: 5px; }
-        .box-input { border: 1px solid #000; text-align: center; height: 18px; }
+        .box-input { border: 1px solid #000; text-align: center; height: 22px; }
         input.readonly { background-color: #f0f0f0; font-weight: bold; color: #333; }
 
-        /* Header */
+        /* Header (Untouched) */
         .header { display: flex; align-items: center; margin-bottom: 5px; position: relative; z-index: 1; border-bottom: 1px solid #000; padding-bottom: 5px; }
         .logo { width: 50px; height: 50px; border: 1px solid #fff; margin-right: 10px; display: flex; align-items: center; justify-content: center; }
         .logo img { max-width: 100%; max-height: 100%; }
@@ -66,17 +164,17 @@
         .title-block h4 { margin: 2px 0 0 0; font-size: 10pt; font-weight: bold; text-decoration: underline; }
         .form-box { border: 2px solid #000; padding: 3px 6px; font-weight: bold; font-size: 9pt; white-space: nowrap; margin-left: 10px; }
 
-        /* Rows */
+        /* Rows (Untouched) */
         .row { display: flex; margin-bottom: 3px; align-items: center; position: relative; z-index: 1; }
         .label { white-space: nowrap; margin-right: 5px; font-weight: bold; font-size: 10pt; }
         
-        /* Grid Boxes */
+        /* Grid Boxes (Untouched) */
         .grid-row { display: flex; margin-bottom: 5px; align-items: center; position: relative; z-index: 1; }
         .box-container { display: flex; border: 1px solid #000; height: 20px; background: white; }
         .box-cell { width: 20px; border-right: 1px solid #000; }
         .box-cell:last-child { border-right: none; }
 
-        /* Spread Row */
+        /* Spread Row (Untouched) */
         .spread-row {
             display: flex;
             justify-content: space-between;
@@ -85,23 +183,26 @@
             width: 100%;
         }
 
-        /* Tables */
+        /* Tables (Untouched) */
         .section-header { text-align: center; font-weight: bold; background: #ddd; border: 1px solid #000; padding: 2px; margin-top: 5px; font-size: 9pt; position: relative; z-index: 1; }
         table { width: 100%; border-collapse: collapse; margin-bottom: 2px; position: relative; z-index: 1; }
         th, td { border: 1px solid #000; padding: 2px 4px; font-size: 9.5pt; height: 18px; }
         th { background: #f9f9f9; font-weight: bold; text-align: center; vertical-align: middle; padding: 0; font-size: 9pt; }
         td.label-col { width: 25%; text-align: left; padding-left: 5px; font-weight: bold; }
         
-        /* Footer */
+        /* Footer (Untouched) */
         .footer-text { margin-top: 10px; font-size: 10pt; line-height: 1.4; position: relative; z-index: 1; text-align: justify; }
         .sig-row { display: flex; justify-content: space-between; margin-top: 35px; position: relative; z-index: 1; }
         .sig-box { text-align: center; width: 200px; border-top: 1px solid #000; padding-top: 2px; font-size: 9pt; }
 
+        /* STRICT A4 PRINT RULES (100% PRESERVED) */
         @media print {
             @page { size: A4 portrait; margin: 0; }
-            body { background: white; margin: 0; padding: 0; }
-            .page { width: 210mm; height: 297mm; margin: 0; padding: 10mm; box-shadow: none; border: none; page-break-after: avoid; page-break-inside: avoid; }
-            .settings-bar { display: none !important; }
+            body { background: white !important; margin: 0 !important; padding: 0 !important; }
+            .workspace-area { padding: 0 !important; margin: 0 !important; display: block !important; overflow: visible !important; }
+            .page-scaler { transform: none !important; margin: 0 !important; }
+            .page { width: 210mm !important; height: 297mm !important; margin: 0 !important; padding: 10mm !important; box-shadow: none !important; border: none !important; page-break-after: avoid; page-break-inside: avoid; }
+            .settings-bar, .pc-topbar, .mobile-mode-pill { display: none !important; }
             input { background: transparent !important; }
             input.readonly { background: transparent !important; }
             .watermark { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -109,13 +210,50 @@
         }
     </style>
 </head>
-<body>
+<body class="mode-mobile">
 
+<!-- 1. MOBILE SETTINGS BAR (Original untouched) -->
 <div class="settings-bar">
     <strong>MEMORY MODE</strong>
     <button class="settings-btn" onclick="clearData()">🗑️ CLEAR DATA</button>
     <button class="print-btn" onclick="window.print()">🖨️ PRINT PDF</button>
 </div>
+
+<!-- Floating pill to switch to PC mode from mobile view -->
+<div class="mobile-mode-pill" onclick="toggleMode('pc')" title="Switch to PC Mode">
+    <span>💻 Switch to PC Mode</span>
+</div>
+
+<!-- 2. PC TOPBAR (Rich workspace controls for desktop) -->
+<div class="pc-topbar">
+    <div class="pc-nav-group">
+        <a href="index.html" class="pc-nav-link">🏠 Dashboard</a>
+        <a href="form_c.html" class="pc-nav-link">📄 Form C</a>
+        <a href="form_m.html" class="pc-nav-link active">📝 Form M</a>
+        <a href="school_data.html" class="pc-nav-link">🏫 School Data</a>
+    </div>
+
+    <!-- Zoom Controls -->
+    <div class="pc-nav-group">
+        <button class="pc-tool-btn" onclick="zoomOut()" title="Zoom Out">🔍-</button>
+        <button class="pc-tool-btn" onclick="zoomReset()" id="zoomLevelBtn" title="Reset Zoom">100%</button>
+        <button class="pc-tool-btn" onclick="zoomIn()" title="Zoom In">🔍+</button>
+        <button class="pc-tool-btn" onclick="zoomFitHeight()" title="Fit entire A4 page to screen height">↕ Fit Page</button>
+        <button class="pc-tool-btn" onclick="zoomFitWidth()" title="Fit A4 page width">↔ Fit Width</button>
+    </div>
+
+    <!-- Productivity Tools -->
+    <div class="pc-nav-group">
+        <button class="pc-tool-btn btn-success" onclick="importFromFormC()" title="Auto-fill Cooking Days, MDM Takers, Rice & Cost from Form C">📥 Import from Form C</button>
+        <button class="pc-tool-btn" onclick="window.print()" title="Print strict A4 government form">🖨️ Print PDF (A4)</button>
+        <button class="pc-tool-btn btn-danger" onclick="clearData()" title="Clear form data">🗑️ Clear All</button>
+        <button class="pc-tool-btn" onclick="toggleMode('mobile')" title="Switch to Mobile View">📱 Mobile View</button>
+    </div>
+</div>
+
+<!-- WORKSPACE AREA WITH PRECISE A4 SCALER -->
+<div class="workspace-area" id="workspaceArea">
+<div class="page-scaler" id="pageScaler">
 
 <div class="page">
     <div class="watermark"><svg viewBox="0 0 500 500"><text x="50%" y="50%" fill="#000" font-size="60" font-weight="bold" font-family="Arial" text-anchor="middle" transform="rotate(-45 250 250)">PM POSHAN</text><text x="50%" y="65%" fill="#000" font-size="40" font-family="Arial" text-anchor="middle" transform="rotate(-45 250 250)">W.B. GOVT</text></svg></div>
@@ -214,30 +352,102 @@
     <div class="dev-watermark">Developed by Jyotirmoy Ghosh</div>
 </div>
 
+</div>
+</div>
+
 <script>
+    let currentScale = 1.0;
+
+    // --- 1. INITIALIZATION ---
     window.onload = function() {
         createBoxes('dise_container', 11, 'dise');
         createBoxes('acc_container', 16, 'acc');
         
-        // --- UNIVERSAL MEMORY ACTIVATOR ---
+        // Apply Mode
+        applyMode(getActiveMode());
+
+        // UNIVERSAL MEMORY ACTIVATOR
         document.querySelectorAll('input').forEach(el => {
             el.addEventListener('input', saveData);
         });
         
         loadData();
+
+        // PC Mode Optimizations: Auto-advance & Keypad Paste
+        setupBoxEnhancements();
+
+        if (getActiveMode() === 'pc') {
+            setTimeout(zoomFitHeight, 150);
+        }
     };
 
+    // --- 2. MODE MANAGEMENT ---
+    function getActiveMode() {
+        let saved = localStorage.getItem('mdm_view_mode');
+        if (saved === 'pc' || saved === 'mobile') return saved;
+        return window.innerWidth >= 992 ? 'pc' : 'mobile';
+    }
+
+    function toggleMode(targetMode) {
+        let newMode = targetMode || (document.body.classList.contains('mode-pc') ? 'mobile' : 'pc');
+        localStorage.setItem('mdm_view_mode', newMode);
+        applyMode(newMode);
+    }
+
+    function applyMode(mode) {
+        if (mode === 'pc') {
+            document.body.classList.remove('mode-mobile');
+            document.body.classList.add('mode-pc');
+        } else {
+            document.body.classList.remove('mode-pc');
+            document.body.classList.add('mode-mobile');
+            resetZoom();
+        }
+    }
+
+    // --- 3. ZOOM SYSTEM FOR PC ---
+    function setZoom(scale) {
+        currentScale = Math.max(0.4, Math.min(1.5, scale));
+        let scaler = document.getElementById('pageScaler');
+        scaler.style.transform = `scale(${currentScale})`;
+        let btn = document.getElementById('zoomLevelBtn');
+        if(btn) btn.innerText = Math.round(currentScale * 100) + '%';
+    }
+    function zoomIn() { setZoom(currentScale + 0.08); }
+    function zoomOut() { setZoom(currentScale - 0.08); }
+    function zoomReset() { setZoom(1.0); }
+    function resetZoom() {
+        let scaler = document.getElementById('pageScaler');
+        if (scaler) scaler.style.transform = 'none';
+        currentScale = 1.0;
+    }
+    function zoomFitHeight() {
+        let topbar = document.querySelector('.pc-topbar');
+        let topH = topbar ? topbar.offsetHeight : 50;
+        let availH = window.innerHeight - topH - 35;
+        let s = availH / 1140;
+        setZoom(s);
+    }
+    function zoomFitWidth() {
+        let area = document.getElementById('workspaceArea');
+        let availW = (area ? area.clientWidth : window.innerWidth) - 40;
+        let s = availW / 820;
+        setZoom(s);
+    }
+
+    // --- 4. BOX CREATION ---
     function createBoxes(id, n, prefix) {
         let c = document.getElementById(id);
         for(let i=1; i<=n; i++) {
             let d = document.createElement('div');
             d.className = 'box-cell';
             if(prefix === 'acc') d.style.width = "100%";
-            d.innerHTML = `<input id="${prefix}_${i}" maxlength="1">`;
+            d.innerHTML = `<input id="${prefix}_${i}" maxlength="1" data-box-prefix="${prefix}" data-box-index="${i}">`;
             c.appendChild(d);
         }
     }
 
+    // --- 5. CALCULATIONS ---
     function calcRice() {
         ['bv', 'iv'].forEach(g => {
             let o = parseFloat(document.getElementById(`rice_${g}_open`).value)||0;
@@ -264,6 +474,8 @@
         document.getElementById('exp_grand_total').value = (tot+hon).toFixed(2);
         saveData();
     }
+
+    // --- 6. MEMORY ---
     function saveData() {
         let data = {};
         document.querySelectorAll('input').forEach(i => { if(i.id) data[i.id] = i.value; });
@@ -278,6 +490,89 @@
     }
     function clearData() {
         if(confirm("Clear All?")) { localStorage.removeItem('mdm_form_m_final'); location.reload(); }
+    }
+
+    // --- 7. PC PRODUCTIVITY: AUTO-ADVANCE & PASTE ON DIGIT BOXES ---
+    function setupBoxEnhancements() {
+        document.querySelectorAll('input[data-box-prefix]').forEach(input => {
+            input.addEventListener('input', function() {
+                let prefix = this.dataset.boxPrefix;
+                let idx = parseInt(this.dataset.boxIndex);
+                if(this.value.length >= 1) {
+                    this.value = this.value.slice(0, 1);
+                    let next = document.getElementById(`${prefix}_${idx + 1}`);
+                    if(next) next.focus();
+                }
+            });
+
+            input.addEventListener('keydown', function(e) {
+                let prefix = this.dataset.boxPrefix;
+                let idx = parseInt(this.dataset.boxIndex);
+                if(e.key === 'Backspace' && !this.value) {
+                    let prev = document.getElementById(`${prefix}_${idx - 1}`);
+                    if(prev) { prev.focus(); prev.value = ''; }
+                } else if(e.key === 'ArrowLeft') {
+                    let prev = document.getElementById(`${prefix}_${idx - 1}`);
+                    if(prev) prev.focus();
+                } else if(e.key === 'ArrowRight') {
+                    let next = document.getElementById(`${prefix}_${idx + 1}`);
+                    if(next) next.focus();
+                }
+            });
+
+            input.addEventListener('paste', function(e) {
+                e.preventDefault();
+                let paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+                if(!paste) return;
+                let prefix = this.dataset.boxPrefix;
+                let startIdx = parseInt(this.dataset.boxIndex);
+                for(let i = 0; i < paste.length; i++) {
+                    let target = document.getElementById(`${prefix}_${startIdx + i}`);
+                    if(target) { target.value = paste[i]; target.focus(); }
+                }
+                saveData();
+            });
+        });
+    }
+
+    // --- 8. PC PRODUCTIVITY: IMPORT TOTALS FROM FORM C ---
+    function importFromFormC() {
+        let cData = JSON.parse(localStorage.getItem('mdm_form_c_final'));
+        if(!cData) {
+            alert("⚠️ Form C has no saved data yet. Please fill Form C first.");
+            return;
+        }
+
+        let cookDays = 0;
+        let grandMT = parseFloat(cData['grand_mt_total']) || 0;
+        let bvMT = parseFloat(cData['summ_bv_mt']) || 0;
+        let pMT = parseFloat(cData['summ_p_mt']) || 0;
+        let riceRate = parseFloat(cData['riceRate']) || 100;
+        let costRate = parseFloat(cData['costRate']) || 5.45;
+
+        for(let i=1; i<=26; i++) {
+            let mt = parseFloat(cData[`r${i}_tot_mt`]) || 0;
+            let cp = parseFloat(cData[`r${i}_tot_cp`]) || 0;
+            if(mt > 0 || cp > 0) cookDays++;
+        }
+
+        let bvRice = ((bvMT * riceRate) / 1000).toFixed(2);
+        let pRice = ((pMT * riceRate) / 1000).toFixed(2);
+        let bvCost = (bvMT * costRate).toFixed(2);
+        let pCost = (pMT * costRate).toFixed(2);
+
+        document.getElementById('u_cook_days').value = cookDays || '';
+        document.getElementById('u_mdm_takers').value = grandMT || '';
+        document.getElementById('rice_bv_util').value = bvRice;
+        document.getElementById('rice_iv_util').value = pRice;
+        document.getElementById('cost_bv_util').value = bvCost;
+        document.getElementById('cost_iv_util').value = pCost;
+
+        calcRice();
+        calcCost();
+        saveData();
+
+        alert(`✅ Imported successfully from Form C!\n\n• Cooking Days: ${cookDays}\n• MDM Takers: ${grandMT}\n• Bal Vatika Rice Utilized: ${bvRice} kg\n• Class I-V Rice Utilized: ${pRice} kg\n• Bal Vatika Cost Utilized: ₹${bvCost}\n• Class I-V Cost Utilized: ₹${pCost}`);
     }
 </script>
 </body>

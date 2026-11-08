@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MDM Helper Tool</title>
+    <title>MDM Helper Tool - West Bengal</title>
     <style>
         :root {
             --glass-bg: rgba(255, 255, 255, 0.2);
@@ -23,7 +23,7 @@
             justify-content: center;
             align-items: center;
             padding: 20px;
-            overflow-x: hidden; /* Prevent side scroll */
+            overflow-x: hidden;
             position: relative;
         }
 
@@ -35,17 +35,47 @@
             opacity: 0.8;
             z-index: 0;
             animation: float 8s infinite alternate ease-in-out;
+            pointer-events: none;
         }
-        .blob-1 { top: -10%; left: -10%; width: 300px; height: 300px; background: #FF9A9E; animation-delay: 0s; }
-        .blob-2 { bottom: -10%; right: -10%; width: 320px; height: 320px; background: #a1c4fd; animation-delay: -2s; }
-        .blob-3 { top: 40%; left: 50%; width: 250px; height: 250px; background: #c2e9fb; transform: translate(-50%, -50%); animation-delay: -4s; }
+        .blob-1 { top: -10%; left: -10%; width: 350px; height: 350px; background: #FF9A9E; animation-delay: 0s; }
+        .blob-2 { bottom: -10%; right: -10%; width: 380px; height: 380px; background: #a1c4fd; animation-delay: -2s; }
+        .blob-3 { top: 40%; left: 50%; width: 300px; height: 300px; background: #c2e9fb; transform: translate(-50%, -50%); animation-delay: -4s; }
 
         @keyframes float {
             0% { transform: translate(0, 0) scale(1); }
             100% { transform: translate(20px, 30px) scale(1.05); }
         }
 
-        /* --- MAIN CONTAINER --- */
+        /* --- MODE CONTROLLERS --- */
+        body.mode-pc .mobile-view { display: none !important; }
+        body.mode-mobile .pc-view { display: none !important; }
+
+        /* --- FLOATING MODE TOGGLE FOR MOBILE VIEW --- */
+        .mobile-mode-pill {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            background: rgba(0, 122, 255, 0.95);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0, 122, 255, 0.4);
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .mobile-mode-pill:active { transform: scale(0.96); }
+
+        /* ========================================= */
+        /* --- 1. MOBILE MODE (100% UNTOUCHED ORIGINAL) --- */
+        /* ========================================= */
         .container {
             width: 100%;
             max-width: 420px;
@@ -57,7 +87,6 @@
             animation: slideUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
-        /* --- GLASS CARD STYLE --- */
         .glass-card {
             background: var(--glass-bg);
             backdrop-filter: blur(25px) saturate(180%);
@@ -74,7 +103,6 @@
         h1 { font-weight: 800; color: #222; margin-bottom: 2px; font-size: 28px; }
         .subtitle { font-size: 13px; color: rgba(0,0,0,0.6); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
 
-        /* --- CONFIG PANEL --- */
         .config-toggle {
             background: rgba(255, 255, 255, 0.5);
             border: 1px solid white;
@@ -117,10 +145,10 @@
             background: #007AFF; color: white; border: none; padding: 14px;
             border-radius: 14px; font-weight: bold; font-size: 14px;
             cursor: pointer; margin-top: 5px; box-shadow: 0 4px 12px rgba(0,122,255,0.3);
+            transition: all 0.2s;
         }
         .save-btn:active { transform: scale(0.97); }
 
-        /* --- MENU BUTTONS --- */
         .menu { display: flex; flex-direction: column; gap: 12px; }
         .glass-btn {
             display: flex; align-items: center; justify-content: space-between;
@@ -138,11 +166,10 @@
         .glass-btn:hover { background: rgba(255,255,255,0.7); transform: translateY(-2px); }
         .glass-btn span.arrow { font-size: 20px; opacity: 0.5; }
 
-        /* --- FOOTER & COUNTER --- */
         .about-card { padding: 20px; font-size: 13px; color: #444; line-height: 1.5; text-align: left; }
         .links { margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap; }
         .link-item { text-decoration: none; color: #333; font-weight: 700; background: rgba(255,255,255,0.5); padding: 8px 14px; border-radius: 30px; font-size: 12px; border: 1px solid rgba(255,255,255,0.6); }
-        
+
         .counter-pill {
             margin-top: 15px;
             background: rgba(0,0,0,0.05);
@@ -154,16 +181,197 @@
             color: #555;
         }
 
+        /* ========================================= */
+        /* --- 2. PC MODE (DESKTOP WORKSPACE) --- */
+        /* ========================================= */
+        .pc-container {
+            width: 100%;
+            max-width: 1240px;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: slideUp 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .pc-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 30px;
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            border-top: 1px solid var(--glass-highlight);
+            box-shadow: var(--glass-shadow);
+        }
+
+        .pc-brand { display: flex; align-items: center; gap: 15px; }
+        .pc-logo { width: 50px; height: 50px; object-fit: contain; }
+        .pc-title h1 { font-size: 24px; font-weight: 800; color: #111; margin: 0; line-height: 1.2; }
+        .pc-title span { font-size: 12px; color: #555; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .pc-actions { display: flex; align-items: center; gap: 10px; }
+        .pc-btn {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(0,0,0,0.1);
+            color: #333;
+            padding: 9px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .pc-btn:hover { background: #fff; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .pc-btn-primary { background: #007AFF; color: #fff; border-color: #007AFF; }
+        .pc-btn-primary:hover { background: #0062cc; color: #fff; }
+        .pc-btn-mode { background: #222; color: #fff; border-color: #222; }
+        .pc-btn-mode:hover { background: #000; color: #fff; }
+
+        .pc-grid {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .pc-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            border-top: 1px solid var(--glass-highlight);
+            box-shadow: var(--glass-shadow);
+            padding: 24px;
+        }
+
+        .pc-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+        }
+        .pc-card-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #222;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pc-form-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .pc-form-item {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.25s;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+        .pc-form-item:hover {
+            background: rgba(255, 255, 255, 0.85);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            border-color: #007AFF;
+        }
+        .pc-form-badge {
+            align-self: flex-start;
+            background: #007AFF;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+        .pc-form-title { font-size: 18px; font-weight: 800; color: #111; margin-bottom: 6px; }
+        .pc-form-desc { font-size: 12px; color: #666; line-height: 1.4; margin-bottom: 16px; flex: 1; }
+        .pc-form-launch {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: #007AFF;
+            color: #fff;
+            text-decoration: none;
+            padding: 11px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+        .pc-form-launch:hover { background: #005ecb; }
+
+        .pc-sync-card {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .pc-about {
+            background: rgba(255, 255, 255, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 16px;
+            padding: 20px;
+            font-size: 13px;
+            color: #444;
+            line-height: 1.5;
+        }
+
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 20px;
+            background: rgba(0,0,0,0.05);
+        }
+        .status-chip.saved { background: #e3f9e5; color: #1b7a2d; }
+
         @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
-<body>
+<body class="mode-mobile">
 
     <div class="blob blob-1"></div>
     <div class="blob blob-2"></div>
     <div class="blob blob-3"></div>
 
-    <div class="container">
+    <!-- Floating mode switcher for Mobile view -->
+    <div class="mobile-mode-pill mobile-view" onclick="toggleMode('pc')" title="Switch to PC Mode">
+        <span>💻 Switch to PC Mode</span>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- 1. MOBILE VIEW (EXACT 100% ORIGINAL INTERFACE) -->
+    <!-- ============================================== -->
+    <div class="container mobile-view">
         
         <div class="glass-card">
             <h1>MDM Helper</h1>
@@ -229,34 +437,272 @@
 
     </div>
 
+    <!-- ============================================== -->
+    <!-- 2. PC VIEW (HIGH-PRODUCTIVITY DESKTOP WORKSPACE) -->
+    <!-- ============================================== -->
+    <div class="pc-container pc-view">
+        
+        <header class="pc-header">
+            <div class="pc-brand">
+                <img src="logo.png" alt="MDM Logo" class="pc-logo" onerror="this.style.display='none'">
+                <div class="pc-title">
+                    <h1>MDM Helper Tool</h1>
+                    <span>West Bengal Mid-Day Meal Management Portal &bull; PC Workspace</span>
+                </div>
+            </div>
+            
+            <div class="pc-actions">
+                <button class="pc-btn" onclick="backupAllData()" title="Save all data to your computer">💾 Backup JSON</button>
+                <button class="pc-btn" onclick="document.getElementById('pcRestoreFile').click()" title="Restore from JSON file">📂 Restore</button>
+                <input type="file" id="pcRestoreFile" style="display:none" accept=".json" onchange="restoreAllData(event)">
+                <button class="pc-btn" onclick="clearAllDataPrompt()" title="Reset all data">🗑️ Reset</button>
+                <button class="pc-btn pc-btn-mode" onclick="toggleMode('mobile')">📱 Mobile Mode</button>
+            </div>
+        </header>
+
+        <div class="pc-grid">
+            
+            <!-- LEFT COLUMN: COMMON DATA SETUP -->
+            <div class="pc-card">
+                <div class="pc-card-header">
+                    <div class="pc-card-title">
+                        <span>⚙️</span> Common School Setup
+                    </div>
+                    <span class="status-chip saved" id="pcConfigStatus">Auto-Saved</span>
+                </div>
+                
+                <div style="font-size:12px; color:#555; margin-bottom:15px; line-height: 1.4;">
+                    Fill once to auto-populate header details in Form C, Form M, and School Monthly Data.
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                    <div>
+                        <div class="inp-label">Month & Year</div>
+                        <div style="display:flex; gap:8px;">
+                            <input id="pc_month" class="inp-field" placeholder="FEBRUARY" style="text-transform:uppercase;">
+                            <input id="pc_year" class="inp-field" placeholder="2026" style="width:100px;">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="inp-label">School Name</div>
+                        <input id="pc_school" class="inp-field" placeholder="E.g. LABPUR JADABLAL HIGH SCHOOL" style="text-transform:uppercase;">
+                    </div>
+
+                    <div>
+                        <div class="inp-label">DISE Code (11 Digits)</div>
+                        <input id="pc_dise" class="inp-field" placeholder="11 Digits DISE Code" maxlength="11">
+                    </div>
+
+                    <div style="display:flex; gap:8px;">
+                        <div style="flex:1;">
+                            <div class="inp-label">District</div>
+                            <input id="pc_dist" class="inp-field" placeholder="BIRBHUM" style="text-transform:uppercase;">
+                        </div>
+                        <div style="flex:1;">
+                            <div class="inp-label">Block</div>
+                            <input id="pc_block" class="inp-field" placeholder="LABPUR" style="text-transform:uppercase;">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="inp-label">GP / Ward</div>
+                        <input id="pc_gp" class="inp-field" placeholder="GRAM PANCHAYAT" style="text-transform:uppercase;">
+                    </div>
+
+                    <button class="save-btn" onclick="applyGlobalConfigFromPC()">
+                        ✅ Save & Apply to All Forms
+                    </button>
+                </div>
+
+                <!-- Form Data Status Indicators -->
+                <div style="margin-top:20px; padding-top:15px; border-top:1px solid rgba(0,0,0,0.06); font-size:12px;">
+                    <div style="font-weight:700; margin-bottom:8px; color:#333;">Forms Status:</div>
+                    <div style="display:flex; flex-direction:column; gap:6px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span>Form C (Coverage):</span>
+                            <span id="st_c" class="status-chip">Checking...</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span>Form M (Utilization):</span>
+                            <span id="st_m" class="status-chip">Checking...</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span>School Monthly Data:</span>
+                            <span id="st_s" class="status-chip">Checking...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: FORMS & WORKSPACE -->
+            <div>
+                <!-- 3 MAIN FORM CARDS -->
+                <div class="pc-form-cards">
+                    
+                    <!-- FORM C -->
+                    <div class="pc-form-item">
+                        <div>
+                            <div class="pc-form-badge">FORM - C</div>
+                            <div class="pc-form-title">Monthly Coverage</div>
+                            <div class="pc-form-desc">
+                                26-day daily meal attendance (Bal Vatika &amp; Class I-VIII), auto-date generator, automatic Rice (kg) and Cost (Rs) calculations. Strict A4 format.
+                            </div>
+                        </div>
+                        <a href="form_c.html" class="pc-form-launch">
+                            <span>Open Form C</span>
+                            <span>&rarr;</span>
+                        </a>
+                    </div>
+
+                    <!-- FORM M -->
+                    <div class="pc-form-item">
+                        <div>
+                            <div class="pc-form-badge" style="background:#28a745;">FORM - M</div>
+                            <div class="pc-form-title">Monthly Utilization</div>
+                            <div class="pc-form-desc">
+                                Food grain closing balances, cooking cost balances, SHG expenditure breakdown (Veg, Pulse, Oil, Spice, Fuel) and honorarium.
+                            </div>
+                        </div>
+                        <a href="form_m.html" class="pc-form-launch" style="background:#28a745;">
+                            <span>Open Form M</span>
+                            <span>&rarr;</span>
+                        </a>
+                    </div>
+
+                    <!-- SCHOOL DATA -->
+                    <div class="pc-form-item">
+                        <div>
+                            <div class="pc-form-badge" style="background:#6f42c1;">SCHOOL DATA</div>
+                            <div class="pc-form-title">School Monthly Data</div>
+                            <div class="pc-form-desc">
+                                School days, meals served (BV &amp; I-V), cooking cost and rice reconciliation, inspection details and untoward incident monitoring.
+                            </div>
+                        </div>
+                        <a href="school_data.html" class="pc-form-launch" style="background:#6f42c1;">
+                            <span>Open School Data</span>
+                            <span>&rarr;</span>
+                        </a>
+                    </div>
+
+                </div>
+
+                <!-- CROSS-FORM SYNC HUB -->
+                <div class="pc-sync-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <div style="font-weight:800; font-size:15px; color:#111; display:flex; align-items:center; gap:8px;">
+                            <span>🔄</span> One-Click Data Sync Hub
+                        </div>
+                        <button class="pc-btn pc-btn-primary" onclick="syncFormCToAll()">
+                            ⚡ Sync Form C Totals to Form M &amp; School Data
+                        </button>
+                    </div>
+                    <div style="font-size:12px; color:#555; line-height:1.5;">
+                        Save hours of double-entry! When you finish Form C, clicking this button calculates the Total Cooking Days, Total MDM Takers, Total Meals, Rice Utilized, and Cooking Cost, and injects them directly into Form M and School Monthly Data.
+                    </div>
+                </div>
+
+                <!-- DEVELOPER BIO & COUNTER -->
+                <div class="pc-about">
+                    <div style="font-weight:800; margin-bottom:6px; font-size:14px; color:#222;">👨‍💻 About Developer</div>
+                    <div>
+                        This is an <strong>MDM Data Entry Helper Tool</strong> developed by <strong>Jyotirmoy Ghosh</strong>, a student of Class X at Labpur Jadablal High School of Birbhum District, in 2026.<br>
+                        I initially developed this Tool to reduce the Workload for my Father. I am happy to say that I have accomplished this task. I have now decided to deploy this tool for public usage. I hope this project helps Teachers across the state. <strong>Thank You.</strong>
+                    </div>
+                    
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; flex-wrap:wrap; gap:10px;">
+                        <div class="links" style="margin-top:0;">
+                            <a href="https://instagram.com/not_your_ritam" target="_blank" class="link-item">📸 Instagram</a>
+                            <a href="https://github.com/trixxexe" target="_blank" class="link-item">🐙 GitHub</a>
+                        </div>
+                        <div class="counter-pill" style="margin-top:0;">👀 App Views: <span id="pc-view-count">...</span></div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
 <script>
-    // --- 1. TOGGLE CONFIG PANEL ---
+    // --- 1. MODE MANAGEMENT (PC vs MOBILE) ---
+    function getActiveMode() {
+        let saved = localStorage.getItem('mdm_view_mode');
+        if (saved === 'pc' || saved === 'mobile') return saved;
+        // Auto-detect based on screen width: default to PC on desktop screens
+        return window.innerWidth >= 992 ? 'pc' : 'mobile';
+    }
+
+    function toggleMode(targetMode) {
+        let newMode = targetMode || (document.body.classList.contains('mode-pc') ? 'mobile' : 'pc');
+        localStorage.setItem('mdm_view_mode', newMode);
+        applyMode(newMode);
+    }
+
+    function applyMode(mode) {
+        if (mode === 'pc') {
+            document.body.classList.remove('mode-mobile');
+            document.body.classList.add('mode-pc');
+        } else {
+            document.body.classList.remove('mode-pc');
+            document.body.classList.add('mode-mobile');
+        }
+        syncInputsBetweenViews();
+        updateFormStatusChips();
+    }
+
+    // --- 2. TOGGLE CONFIG PANEL (MOBILE) ---
     function toggleConfig() {
         document.getElementById('configBox').classList.toggle('open');
     }
 
-    // --- 2. LOAD SAVED DATA & COUNTER ---
+    // --- 3. LOAD SAVED DATA & COUNTER ---
     window.onload = function() {
         // Load View Count
         let views = localStorage.getItem('mdm_app_views') || 0;
         views = parseInt(views) + 1;
         localStorage.setItem('mdm_app_views', views);
         document.getElementById('view-count').innerText = views;
+        let pcViews = document.getElementById('pc-view-count');
+        if (pcViews) pcViews.innerText = views;
+
+        // Apply Mode
+        applyMode(getActiveMode());
 
         // Load Config Inputs
-        let cfg = JSON.parse(localStorage.getItem('mdm_global_config'));
-        if(cfg) {
-            document.getElementById('g_month').value = cfg.month || '';
-            document.getElementById('g_year').value = cfg.year || '';
-            document.getElementById('g_school').value = cfg.school || '';
-            document.getElementById('g_dist').value = cfg.dist || '';
-            document.getElementById('g_block').value = cfg.block || '';
-            document.getElementById('g_gp').value = cfg.gp || '';
-            document.getElementById('g_dise').value = cfg.dise || '';
-        }
+        loadConfigInputs();
+        updateFormStatusChips();
     };
 
-    // --- 3. THE "HACK": APPLY TO ALL FORMS ---
+    function loadConfigInputs() {
+        let cfg = JSON.parse(localStorage.getItem('mdm_global_config')) || {};
+        
+        // Mobile fields
+        if(document.getElementById('g_month')) document.getElementById('g_month').value = cfg.month || '';
+        if(document.getElementById('g_year')) document.getElementById('g_year').value = cfg.year || '';
+        if(document.getElementById('g_school')) document.getElementById('g_school').value = cfg.school || '';
+        if(document.getElementById('g_dist')) document.getElementById('g_dist').value = cfg.dist || '';
+        if(document.getElementById('g_block')) document.getElementById('g_block').value = cfg.block || '';
+        if(document.getElementById('g_gp')) document.getElementById('g_gp').value = cfg.gp || '';
+        if(document.getElementById('g_dise')) document.getElementById('g_dise').value = cfg.dise || '';
+
+        // PC fields
+        if(document.getElementById('pc_month')) document.getElementById('pc_month').value = cfg.month || '';
+        if(document.getElementById('pc_year')) document.getElementById('pc_year').value = cfg.year || '';
+        if(document.getElementById('pc_school')) document.getElementById('pc_school').value = cfg.school || '';
+        if(document.getElementById('pc_dist')) document.getElementById('pc_dist').value = cfg.dist || '';
+        if(document.getElementById('pc_block')) document.getElementById('pc_block').value = cfg.block || '';
+        if(document.getElementById('pc_gp')) document.getElementById('pc_gp').value = cfg.gp || '';
+        if(document.getElementById('pc_dise')) document.getElementById('pc_dise').value = cfg.dise || '';
+    }
+
+    function syncInputsBetweenViews() {
+        let cfg = JSON.parse(localStorage.getItem('mdm_global_config')) || {};
+        loadConfigInputs();
+    }
+
+    // --- 4. APPLY GLOBAL CONFIG (MOBILE) ---
     function applyGlobalConfig() {
         let cfg = {
             month: document.getElementById('g_month').value.toUpperCase(),
@@ -267,8 +713,26 @@
             gp: document.getElementById('g_gp').value.toUpperCase(),
             dise: document.getElementById('g_dise').value
         };
+        commitGlobalConfig(cfg);
+        alert("✅ Success! \n\nData saved and applied to Form C, Form M, and School Data.");
+    }
 
-        // Save Config Locally
+    // --- 5. APPLY GLOBAL CONFIG (PC) ---
+    function applyGlobalConfigFromPC() {
+        let cfg = {
+            month: document.getElementById('pc_month').value.toUpperCase(),
+            year: document.getElementById('pc_year').value,
+            school: document.getElementById('pc_school').value.toUpperCase(),
+            dist: document.getElementById('pc_dist').value.toUpperCase(),
+            block: document.getElementById('pc_block').value.toUpperCase(),
+            gp: document.getElementById('pc_gp').value.toUpperCase(),
+            dise: document.getElementById('pc_dise').value
+        };
+        commitGlobalConfig(cfg);
+        alert("✅ Success! \n\nConfiguration saved and applied to Form C, Form M, and School Data.");
+    }
+
+    function commitGlobalConfig(cfg) {
         localStorage.setItem('mdm_global_config', JSON.stringify(cfg));
 
         // --- INJECT INTO FORM C ---
@@ -289,12 +753,142 @@
 
         // --- INJECT INTO SCHOOL DATA ---
         let sData = JSON.parse(localStorage.getItem('school_monthly_data')) || {};
-        sData['s_month'] = cfg.month + " " + cfg.year;
+        sData['s_month'] = (cfg.month && cfg.year) ? (cfg.month + " " + cfg.year) : (cfg.month || cfg.year || '');
         sData['s_name'] = cfg.school; sData['s_code'] = cfg.dise;
         sData['s_gp'] = cfg.gp; sData['s_sansad'] = cfg.block; 
         localStorage.setItem('school_monthly_data', JSON.stringify(sData));
 
-        alert("✅ Success! \n\nData saved and applied to Form C, Form M, and School Data.");
+        syncInputsBetweenViews();
+        updateFormStatusChips();
+    }
+
+    function updateFormStatusChips() {
+        let c = localStorage.getItem('mdm_form_c_final');
+        let m = localStorage.getItem('mdm_form_m_final');
+        let s = localStorage.getItem('school_monthly_data');
+
+        let stC = document.getElementById('st_c');
+        let stM = document.getElementById('st_m');
+        let stS = document.getElementById('st_s');
+
+        if(stC) {
+            stC.innerText = c ? "Data Saved" : "Empty";
+            stC.className = "status-chip " + (c ? "saved" : "");
+        }
+        if(stM) {
+            stM.innerText = m ? "Data Saved" : "Empty";
+            stM.className = "status-chip " + (m ? "saved" : "");
+        }
+        if(stS) {
+            stS.innerText = s ? "Data Saved" : "Empty";
+            stS.className = "status-chip " + (s ? "saved" : "");
+        }
+    }
+
+    // --- 6. ONE-CLICK SYNC FROM FORM C TO FORM M & SCHOOL DATA ---
+    function syncFormCToAll() {
+        let cData = JSON.parse(localStorage.getItem('mdm_form_c_final'));
+        if(!cData) {
+            alert("⚠️ Form C has no saved data yet. Please fill Form C first.");
+            return;
+        }
+
+        // Calculate totals from Form C
+        let cookDays = 0;
+        let grandMT = parseFloat(cData['grand_mt_total']) || 0;
+        let grandRice = parseFloat(cData['grand_rice']) || 0;
+        let grandCost = parseFloat(cData['grand_cost']) || 0;
+        let bvMT = parseFloat(cData['summ_bv_mt']) || 0;
+        let pMT = parseFloat(cData['summ_p_mt']) || 0;
+        let riceRate = parseFloat(cData['riceRate']) || 100;
+        let costRate = parseFloat(cData['costRate']) || 5.45;
+
+        for(let i=1; i<=26; i++) {
+            let mt = parseFloat(cData[`r${i}_tot_mt`]) || 0;
+            let cp = parseFloat(cData[`r${i}_tot_cp`]) || 0;
+            if(mt > 0 || cp > 0) cookDays++;
+        }
+
+        let bvRice = ((bvMT * riceRate) / 1000).toFixed(2);
+        let pRice = ((pMT * riceRate) / 1000).toFixed(2);
+        let bvCost = (bvMT * costRate).toFixed(2);
+        let pCost = (pMT * costRate).toFixed(2);
+
+        // Update Form M
+        let mData = JSON.parse(localStorage.getItem('mdm_form_m_final')) || {};
+        mData['u_cook_days'] = cookDays || '';
+        mData['u_mdm_takers'] = grandMT || '';
+        mData['rice_bv_util'] = bvRice;
+        mData['rice_iv_util'] = pRice;
+        mData['cost_bv_util'] = bvCost;
+        mData['cost_iv_util'] = pCost;
+        localStorage.setItem('mdm_form_m_final', JSON.stringify(mData));
+
+        // Update School Data
+        let sData = JSON.parse(localStorage.getItem('school_monthly_data')) || {};
+        sData['s_days_served'] = cookDays || '';
+        sData['s_meals_bv'] = bvMT || '';
+        sData['s_meals_iv'] = pMT || '';
+        sData['ri_bv_ex'] = bvRice;
+        sData['ri_iv_ex'] = pRice;
+        sData['cc_bv_ex'] = bvCost;
+        sData['cc_iv_ex'] = pCost;
+        localStorage.setItem('school_monthly_data', JSON.stringify(sData));
+
+        updateFormStatusChips();
+        alert(`✅ Synchronization Complete!\n\n• Cooking Days: ${cookDays}\n• MDM Takers (Total Meals): ${grandMT}\n• Bal Vatika Meals: ${bvMT}\n• Class I-V Meals: ${pMT}\n• Rice Utilized: ${grandRice} kg\n• Cooking Cost: Rs. ${grandCost}\n\nValues injected into Form M and School Monthly Data.`);
+    }
+
+    // --- 7. BACKUP & RESTORE ---
+    function backupAllData() {
+        let backup = {
+            exportDate: new Date().toISOString(),
+            app: "MDM Helper Tool",
+            globalConfig: JSON.parse(localStorage.getItem('mdm_global_config')) || {},
+            formC: JSON.parse(localStorage.getItem('mdm_form_c_final')) || {},
+            formM: JSON.parse(localStorage.getItem('mdm_form_m_final')) || {},
+            schoolData: JSON.parse(localStorage.getItem('school_monthly_data')) || {}
+        };
+        let blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+        let url = URL.createObjectURL(blob);
+        let a = document.createElement('a');
+        let school = (backup.globalConfig.school || 'School').replace(/[^a-zA-Z0-9]/g, '_');
+        let month = (backup.globalConfig.month || 'Month').replace(/[^a-zA-Z0-9]/g, '_');
+        a.href = url;
+        a.download = `MDM_Backup_${school}_${month}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function restoreAllData(event) {
+        let file = event.target.files[0];
+        if(!file) return;
+        let reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                let data = JSON.parse(e.target.result);
+                if(data.globalConfig) localStorage.setItem('mdm_global_config', JSON.stringify(data.globalConfig));
+                if(data.formC) localStorage.setItem('mdm_form_c_final', JSON.stringify(data.formC));
+                if(data.formM) localStorage.setItem('mdm_form_m_final', JSON.stringify(data.formM));
+                if(data.schoolData) localStorage.setItem('school_monthly_data', JSON.stringify(data.schoolData));
+                alert("✅ Data Restored Successfully!");
+                loadConfigInputs();
+                updateFormStatusChips();
+            } catch(err) {
+                alert("❌ Invalid Backup File: " + err.message);
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    function clearAllDataPrompt() {
+        if(confirm("⚠️ Are you sure you want to clear ALL saved MDM data (Config, Form C, Form M, School Data)?")) {
+            localStorage.removeItem('mdm_global_config');
+            localStorage.removeItem('mdm_form_c_final');
+            localStorage.removeItem('mdm_form_m_final');
+            localStorage.removeItem('school_monthly_data');
+            location.reload();
+        }
     }
 </script>
 
