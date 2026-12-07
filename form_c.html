@@ -11,11 +11,14 @@
         /* STRICT A4 DIMENSIONS - UNTOUCHED */
         .page { background: white; width: 210mm; height: 297mm; margin: 20px auto; padding: 10mm; position: relative; box-shadow: 0 0 10px rgba(0,0,0,0.5); overflow: hidden; display: flex; flex-direction: column; }
         
-        /* Original Mobile Settings Bar (Untouched) */
+        /* Original Mobile Settings Bar */
         .settings-bar { background: #222; color: white; padding: 10px; text-align: center; font-family: sans-serif; }
         .settings-bar input { width: 50px; text-align: center; background: white; color: black; border: none; padding: 2px; }
+        .settings-bar input:disabled { opacity: 0.45; background: #ccc; }
         .btn { border: none; padding: 5px 15px; cursor: pointer; font-weight: bold; margin-left: 10px; border-radius: 3px; }
         .btn-clear { background: #d9534f; color: white; } .btn-print { background: white; color: black; }
+        .btn-adv { background: #444; color: #fff; border: 1px solid #666; }
+        .btn-adv.btn-adv-active { background: #f59e0b; color: #111; border-color: #f59e0b; }
 
         /* Mode Visibility */
         body.mode-pc .settings-bar { display: none !important; }
@@ -99,9 +102,108 @@
         .pc-tool-btn.btn-success:hover { background: #218838; }
         .pc-tool-btn.btn-danger { background: #dc3545; border-color: #dc3545; }
         .pc-tool-btn.btn-danger:hover { background: #c82333; }
+        .pc-tool-btn.btn-adv-active { background: #f59e0b; border-color: #f59e0b; color: #111; font-weight: 700; }
+        .pc-tool-btn.btn-adv-active:hover { background: #d97706; color: #111; }
 
-        .pc-input-group { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; }
+        .pc-input-group { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; transition: opacity 0.2s; }
         .pc-input-group input { width: 55px; padding: 4px 6px; border-radius: 4px; border: none; text-align: center; font-weight: bold; }
+        .pc-input-group.disabled-rate { opacity: 0.45; }
+        .pc-input-group.disabled-rate input { background: #ccc; cursor: not-allowed; }
+
+        /* Advanced Per-Class Rates Modal (PC Mode) */
+        .adv-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .adv-modal-overlay.open { display: flex; }
+        .adv-modal {
+            background: #ffffff;
+            color: #1e1e24;
+            width: 520px;
+            max-width: 94vw;
+            border-radius: 14px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+            animation: advSlideIn 0.18s ease-out;
+        }
+        @keyframes advSlideIn { from { opacity: 0; transform: translateY(-12px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .adv-modal-header {
+            background: #1e1e24;
+            color: #fff;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .adv-modal-header h3 { margin: 0; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .adv-close-btn { background: transparent; border: none; color: #aaa; font-size: 20px; cursor: pointer; line-height: 1; padding: 0 4px; }
+        .adv-close-btn:hover { color: #fff; }
+        .adv-modal-body { padding: 16px 18px; font-size: 13px; }
+        .adv-subtitle { color: #555; font-size: 12px; margin-bottom: 12px; line-height: 1.4; }
+        .adv-status-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .adv-status-banner.active { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+        .adv-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 13px; }
+        .adv-table th { background: #f8fafc; color: #334155; font-weight: 700; padding: 8px 10px; border: 1px solid #e2e8f0; text-align: left; height: auto; }
+        .adv-table td { padding: 6px 10px; border: 1px solid #e2e8f0; height: auto; text-align: left; }
+        .adv-table td.class-name { font-weight: 700; color: #1e293b; }
+        .adv-table input {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+            height: auto;
+        }
+        .adv-table input:focus { border-color: #007AFF; background: #f0f7ff; }
+        .adv-quick-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+        .adv-mini-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .adv-mini-btn:hover { background: #e2e8f0; }
+        .adv-modal-footer {
+            padding: 12px 18px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .adv-btn { border: none; padding: 8px 14px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .adv-btn-secondary { background: #e2e8f0; color: #334155; }
+        .adv-btn-secondary:hover { background: #cbd5e1; }
+        .adv-btn-off { background: #fee2e2; color: #b91c1c; }
+        .adv-btn-off:hover { background: #fecaca; }
+        .adv-btn-primary { background: #007AFF; color: #fff; }
+        .adv-btn-primary:hover { background: #0062cc; }
 
         /* Workspace & Zoom Area */
         .workspace-area {
@@ -187,7 +289,7 @@
             .workspace-area { padding: 0 !important; margin: 0 !important; display: block !important; overflow: visible !important; }
             .page-scaler { transform: none !important; margin: 0 !important; }
             .page { width: 210mm !important; height: 297mm !important; margin: 0 !important; padding: 10mm !important; box-shadow: none !important; border: none !important; }
-            .settings-bar, .pc-topbar, .mobile-mode-pill, .date-picker { display: none !important; }
+            .settings-bar, .pc-topbar, .mobile-mode-pill, .date-picker, .adv-modal-overlay { display: none !important; }
             input { background: transparent !important; }
             .error-bg { background-color: transparent !important; color: black !important; }
         }
@@ -195,11 +297,12 @@
 </head>
 <body class="mode-mobile">
 
-<!-- 1. MOBILE SETTINGS BAR (Original untouched) -->
+<!-- 1. MOBILE SETTINGS BAR -->
 <div class="settings-bar">
     <strong>SETTINGS:</strong> 
     <label>Rice(g):</label><input type="number" id="riceRate" value="100" oninput="recalculateAll()"> 
     <label>Cost(Rs):</label><input type="number" id="costRate" value="5.45" oninput="recalculateAll()"> 
+    <button class="btn btn-adv" id="mobileAdvRateBtn" onclick="openAdvancedRatesModal()">⚙️ Adv</button>
     <button class="btn btn-clear" onclick="clearData()">🗑️ Clear</button> 
     <button class="btn btn-print" onclick="window.print()">🖨️ Print</button>
 </div>
@@ -229,15 +332,16 @@
 
     <!-- Productivity Tools & Rates -->
     <div class="pc-nav-group">
-        <div class="pc-input-group">
+        <div class="pc-input-group" id="pcRiceGroup">
             <span style="opacity:0.8;">Rice:</span>
             <input type="number" id="pcRiceRate" value="100" oninput="syncRates('rice', this.value)">
             <span style="opacity:0.8;">g</span>
         </div>
-        <div class="pc-input-group">
+        <div class="pc-input-group" id="pcCostGroup">
             <span style="opacity:0.8;">Cost: ₹</span>
             <input type="number" id="pcCostRate" value="5.45" step="0.01" oninput="syncRates('cost', this.value)">
         </div>
+        <button class="pc-tool-btn" id="advRateBtn" onclick="openAdvancedRatesModal()" title="Set per-class Rice allotment (g) and Cost rate (Rs)">⚙️ Advanced</button>
 
         <button class="pc-tool-btn btn-accent" onclick="autoFillDatesPrompt()" title="Auto-fill consecutive school dates (skips Sundays)">📅 Fill Dates</button>
         <button class="pc-tool-btn btn-accent" onclick="quickFillAttendanceModal()" title="Fast fill uniform attendance across rows">⚡ Quick Fill</button>
@@ -245,6 +349,72 @@
         <button class="pc-tool-btn" onclick="window.print()" title="Print strict A4 government form">🖨️ Print A4</button>
         <button class="pc-tool-btn btn-danger" onclick="clearData()" title="Clear form data">🗑️ Clear</button>
         <button class="pc-tool-btn" onclick="toggleMode('mobile')" title="Switch to Mobile View">📱 Mobile View</button>
+    </div>
+</div>
+
+<!-- ADVANCED PER-CLASS RATES MODAL (PC MODE) -->
+<div class="adv-modal-overlay" id="advRatesModal" onclick="if(event.target===this) closeAdvancedRatesModal()">
+    <div class="adv-modal">
+        <div class="adv-modal-header">
+            <h3>⚙️ Per-Class Rice Allotment &amp; Cost Rate</h3>
+            <button class="adv-close-btn" onclick="closeAdvancedRatesModal()" title="Close">&times;</button>
+        </div>
+        <div class="adv-modal-body">
+            <div class="adv-status-banner" id="advStatusBanner">
+                <span id="advStatusText">Mode: Universal Rate (Standard)</span>
+                <span id="advStatusHint" style="font-weight:500; opacity:0.8;">Apply below to enable per-class rates</span>
+            </div>
+            <div class="adv-subtitle">
+                Configure individual Rice allotment (in grams) and Cooking Cost (in ₹) per student for each class column. When enabled, Form C calculates every row using these per-class values instead of the single universal rate.
+            </div>
+            <div class="adv-quick-row">
+                <button type="button" class="adv-mini-btn" onclick="fillAdvancedFromUniversal()">📋 Copy Universal Rate to All</button>
+                <button type="button" class="adv-mini-btn" onclick="applyPresetPryUpry()">🏫 Preset: Pry (100g / ₹5.45) + U.Pry (150g / ₹8.17)</button>
+            </div>
+            <table class="adv-table">
+                <thead>
+                    <tr>
+                        <th style="width: 40%;">Class / Category</th>
+                        <th style="width: 30%; text-align: center;">Rice Allotment (g)</th>
+                        <th style="width: 30%; text-align: center;">Cost Rate (₹)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="class-name">Bal Vatika</td>
+                        <td><input type="number" id="adv_rice_0" value="100" step="1" min="0"></td>
+                        <td><input type="number" id="adv_cost_0" value="5.45" step="0.01" min="0"></td>
+                    </tr>
+                    <tr>
+                        <td class="class-name">Class I / V</td>
+                        <td><input type="number" id="adv_rice_1" value="100" step="1" min="0"></td>
+                        <td><input type="number" id="adv_cost_1" value="5.45" step="0.01" min="0"></td>
+                    </tr>
+                    <tr>
+                        <td class="class-name">Class II / VI</td>
+                        <td><input type="number" id="adv_rice_2" value="100" step="1" min="0"></td>
+                        <td><input type="number" id="adv_cost_2" value="5.45" step="0.01" min="0"></td>
+                    </tr>
+                    <tr>
+                        <td class="class-name">Class III / VII</td>
+                        <td><input type="number" id="adv_rice_3" value="100" step="1" min="0"></td>
+                        <td><input type="number" id="adv_cost_3" value="5.45" step="0.01" min="0"></td>
+                    </tr>
+                    <tr>
+                        <td class="class-name">Class IV / VIII</td>
+                        <td><input type="number" id="adv_rice_4" value="100" step="1" min="0"></td>
+                        <td><input type="number" id="adv_cost_4" value="5.45" step="0.01" min="0"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="adv-modal-footer">
+            <button type="button" class="adv-btn adv-btn-off" id="advDisableBtn" onclick="disableAdvancedRates()">Use Universal Rate</button>
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="adv-btn adv-btn-secondary" onclick="closeAdvancedRatesModal()">Cancel</button>
+                <button type="button" class="adv-btn adv-btn-primary" onclick="applyAdvancedRates()">✅ Apply Per-Class Rates</button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -330,6 +500,7 @@
     const tbody = document.querySelector('#mainTable tbody');
     const rowCount = 26;
     let currentScale = 1.0;
+    let advRatesEnabled = false;
 
     // --- 1. INITIALIZATION ---
     window.onload = function() {
@@ -469,17 +640,33 @@
 
     function recalculateAll() { saveData(); for(let i=1; i<=rowCount; i++) calc(i, false); updateGrandTotals(); }
 
+    function getClassRates(g) {
+        if (advRatesEnabled) {
+            return {
+                rice: parseFloat(document.getElementById(`adv_rice_${g}`).value) || 0,
+                cost: parseFloat(document.getElementById(`adv_cost_${g}`).value) || 0
+            };
+        }
+        return {
+            rice: parseFloat(document.getElementById('riceRate').value) || 0,
+            cost: parseFloat(document.getElementById('costRate').value) || 0
+        };
+    }
+
     function calc(rowIdx, shouldSave = true) {
-        let rowCP = 0, rowMT = 0;
+        let rowCP = 0, rowMT = 0, rowRiceG = 0, rowCostRs = 0;
         for(let g=0; g<5; g++) {
             let cpInput = document.getElementById(`r${rowIdx}_g${g}_cp`), mtInput = document.getElementById(`r${rowIdx}_g${g}_mt`);
             let cpVal = parseFloat(cpInput.value) || 0, mtVal = parseFloat(mtInput.value) || 0;
             if(mtVal > cpVal) mtInput.classList.add('error-bg'); else mtInput.classList.remove('error-bg');
             rowCP += cpVal; rowMT += mtVal;
+            let rates = getClassRates(g);
+            rowRiceG += mtVal * rates.rice;
+            rowCostRs += mtVal * rates.cost;
         }
         document.getElementById(`r${rowIdx}_tot_cp`).value = rowCP || ''; document.getElementById(`r${rowIdx}_tot_mt`).value = rowMT || '';
-        let riceKg = (rowMT * (parseFloat(document.getElementById('riceRate').value) || 0)) / 1000;
-        let costRs = (rowMT * (parseFloat(document.getElementById('costRate').value) || 0));
+        let riceKg = rowRiceG / 1000;
+        let costRs = rowCostRs;
         document.getElementById(`r${rowIdx}_rice`).value = riceKg > 0 ? riceKg.toFixed(3) : ''; 
         document.getElementById(`r${rowIdx}_cost`).value = costRs > 0 ? costRs.toFixed(2) : '';
         updateGrandTotals(); if(shouldSave) saveData();
@@ -506,17 +693,20 @@
 
     function saveData() {
         let data = {}; document.querySelectorAll('input').forEach(i => { if(i.id) data[i.id] = i.value; });
+        data['adv_enabled'] = advRatesEnabled ? '1' : '0';
         localStorage.setItem('mdm_form_c_final', JSON.stringify(data));
     }
 
     function loadData() {
         let d = JSON.parse(localStorage.getItem('mdm_form_c_final'));
         if(d) { 
+            advRatesEnabled = (d['adv_enabled'] === '1');
             for(let k in d) if(document.getElementById(k)) document.getElementById(k).value = d[k]; 
             for(let i=1; i<=rowCount; i++) calc(i, false); 
             updateGrandTotals(); 
         }
         syncRatesToPC();
+        updateAdvancedUI();
     }
 
     function clearData() { 
@@ -719,10 +909,20 @@
             if(mt > 0 || cp > 0) cookDays++;
         }
 
-        let bvRice = ((bvMT * riceRate) / 1000).toFixed(2);
-        let pRice = ((pMT * riceRate) / 1000).toFixed(2);
-        let bvCost = (bvMT * costRate).toFixed(2);
-        let pCost = (pMT * costRate).toFixed(2);
+        let bvRate = getClassRates(0);
+        let bvRiceVal = (bvMT * bvRate.rice) / 1000;
+        let bvCostVal = (bvMT * bvRate.cost);
+        let pRiceVal = 0, pCostVal = 0;
+        for(let g=1; g<5; g++) {
+            let colMT = parseFloat(document.getElementById(`col_${g}_mt`).value) || 0;
+            let r = getClassRates(g);
+            pRiceVal += (colMT * r.rice) / 1000;
+            pCostVal += (colMT * r.cost);
+        }
+        let bvRice = bvRiceVal.toFixed(2);
+        let pRice = pRiceVal.toFixed(2);
+        let bvCost = bvCostVal.toFixed(2);
+        let pCost = pCostVal.toFixed(2);
 
         // Form M Injection
         let mData = JSON.parse(localStorage.getItem('mdm_form_m_final')) || {};
@@ -747,6 +947,100 @@
 
         alert(`✅ Synced with Form M & School Data!\n\n• Days Served: ${cookDays}\n• Total Meal Takers: ${grandMT}\n• Bal Vatika Meals: ${bvMT}\n• Primary Meals: ${pMT}\n• Rice Utilized: ${grandRice} kg\n• Cooking Cost: ₹${grandCost}\n\nAll figures transferred successfully.`);
     }
+
+    // --- 11. ADVANCED PER-CLASS RATES MODAL (PC & MOBILE) ---
+    function updateAdvancedUI() {
+        let btn = document.getElementById('advRateBtn');
+        let mobileBtn = document.getElementById('mobileAdvRateBtn');
+        let riceGroup = document.getElementById('pcRiceGroup');
+        let costGroup = document.getElementById('pcCostGroup');
+        let pcRice = document.getElementById('pcRiceRate');
+        let pcCost = document.getElementById('pcCostRate');
+        let mobRice = document.getElementById('riceRate');
+        let mobCost = document.getElementById('costRate');
+        let banner = document.getElementById('advStatusBanner');
+        let statusText = document.getElementById('advStatusText');
+        let statusHint = document.getElementById('advStatusHint');
+        let disableBtn = document.getElementById('advDisableBtn');
+
+        if (advRatesEnabled) {
+            if (btn) { btn.classList.add('btn-adv-active'); btn.innerText = '⚙️ Advanced (ON)'; }
+            if (mobileBtn) { mobileBtn.classList.add('btn-adv-active'); mobileBtn.innerText = '⚙️ Adv (ON)'; }
+            if (riceGroup) riceGroup.classList.add('disabled-rate');
+            if (costGroup) costGroup.classList.add('disabled-rate');
+            if (pcRice) pcRice.disabled = true;
+            if (pcCost) pcCost.disabled = true;
+            if (mobRice) mobRice.disabled = true;
+            if (mobCost) mobCost.disabled = true;
+            if (banner) banner.classList.add('active');
+            if (statusText) statusText.innerText = 'Mode: Per-Class Rates ACTIVE';
+            if (statusHint) statusHint.innerText = 'Each class uses its own Rice & Cost';
+            if (disableBtn) disableBtn.style.display = 'inline-block';
+        } else {
+            if (btn) { btn.classList.remove('btn-adv-active'); btn.innerText = '⚙️ Advanced'; }
+            if (mobileBtn) { mobileBtn.classList.remove('btn-adv-active'); mobileBtn.innerText = '⚙️ Adv'; }
+            if (riceGroup) riceGroup.classList.remove('disabled-rate');
+            if (costGroup) costGroup.classList.remove('disabled-rate');
+            if (pcRice) pcRice.disabled = false;
+            if (pcCost) pcCost.disabled = false;
+            if (mobRice) mobRice.disabled = false;
+            if (mobCost) mobCost.disabled = false;
+            if (banner) banner.classList.remove('active');
+            if (statusText) statusText.innerText = 'Mode: Universal Rate (Standard)';
+            if (statusHint) statusHint.innerText = 'Apply below to enable per-class rates';
+            if (disableBtn) disableBtn.style.display = 'none';
+        }
+    }
+
+    function openAdvancedRatesModal() {
+        updateAdvancedUI();
+        document.getElementById('advRatesModal').classList.add('open');
+    }
+
+    function closeAdvancedRatesModal() {
+        document.getElementById('advRatesModal').classList.remove('open');
+    }
+
+    function fillAdvancedFromUniversal() {
+        let r = document.getElementById('riceRate').value || 100;
+        let c = document.getElementById('costRate').value || 5.45;
+        for (let g = 0; g < 5; g++) {
+            document.getElementById(`adv_rice_${g}`).value = r;
+            document.getElementById(`adv_cost_${g}`).value = c;
+        }
+    }
+
+    function applyPresetPryUpry() {
+        // Bal Vatika (Primary rate)
+        document.getElementById('adv_rice_0').value = 100;
+        document.getElementById('adv_cost_0').value = 5.45;
+        // Class I-IV / V-VIII (Upper Primary preset for V-VIII or mixed)
+        for (let g = 1; g < 5; g++) {
+            document.getElementById(`adv_rice_${g}`).value = 150;
+            document.getElementById(`adv_cost_${g}`).value = 8.17;
+        }
+    }
+
+    function applyAdvancedRates() {
+        advRatesEnabled = true;
+        updateAdvancedUI();
+        recalculateAll();
+        closeAdvancedRatesModal();
+    }
+
+    function disableAdvancedRates() {
+        advRatesEnabled = false;
+        updateAdvancedUI();
+        recalculateAll();
+        closeAdvancedRatesModal();
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            let modal = document.getElementById('advRatesModal');
+            if (modal && modal.classList.contains('open')) closeAdvancedRatesModal();
+        }
+    });
 </script>
 </body>
 </html>

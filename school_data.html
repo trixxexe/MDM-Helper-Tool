@@ -534,10 +534,26 @@
             if(mt > 0 || cp > 0) cookDays++;
         }
 
-        let bvRice = ((bvMT * riceRate) / 1000).toFixed(2);
-        let pRice = ((pMT * riceRate) / 1000).toFixed(2);
-        let bvCost = (bvMT * costRate).toFixed(2);
-        let pCost = (pMT * costRate).toFixed(2);
+        let bvRice, pRice, bvCost, pCost;
+        if (cData['adv_enabled'] === '1') {
+            let bvR = parseFloat(cData['adv_rice_0']) || 0;
+            let bvC = parseFloat(cData['adv_cost_0']) || 0;
+            bvRice = ((bvMT * bvR) / 1000).toFixed(2);
+            bvCost = (bvMT * bvC).toFixed(2);
+            let pRVal = 0, pCVal = 0;
+            for (let g = 1; g < 5; g++) {
+                let colMT = parseFloat(cData[`col_${g}_mt`]) || 0;
+                pRVal += (colMT * (parseFloat(cData[`adv_rice_${g}`]) || 0)) / 1000;
+                pCVal += colMT * (parseFloat(cData[`adv_cost_${g}`]) || 0);
+            }
+            pRice = pRVal.toFixed(2);
+            pCost = pCVal.toFixed(2);
+        } else {
+            bvRice = ((bvMT * riceRate) / 1000).toFixed(2);
+            pRice = ((pMT * riceRate) / 1000).toFixed(2);
+            bvCost = (bvMT * costRate).toFixed(2);
+            pCost = (pMT * costRate).toFixed(2);
+        }
 
         document.getElementById('s_days_served').value = cookDays || '';
         document.getElementById('s_meals_bv').value = bvMT || '';
