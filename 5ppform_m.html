@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form M (5+PP Mode) - Monthly Utilization</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            font-family: "Times New Roman", Times, serif; 
+            margin: 0; padding: 0; 
+            background-color: #555; 
+            font-size: 10pt; 
+        }
+        
+        /* STRICT A4 DIMENSIONS - UNTOUCHED */
+        .page { 
+            background: white; 
+            width: 210mm; 
+            height: 297mm; /* Fixed A4 Height */
+            margin: 20px auto; 
+            padding: 10mm 10mm 5mm 10mm; 
+            position: relative; 
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            overflow: hidden; 
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Mobile Settings Bar */
+        .settings-bar { background: #222; color: white; padding: 10px; text-align: center; font-family: sans-serif; }
+        .settings-btn { background: #d9534f; color: white; border: none; padding: 5px 15px; cursor: pointer; font-weight: bold; margin-left: 10px; border-radius: 3px; }
+        .print-btn { background: white; color: black; border: none; padding: 5px 15px; cursor: pointer; font-weight: bold; margin-left: 10px; border-radius: 3px; }
+        .mode-5pp-tag { display: inline-block; background: #10b981; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 4px; margin-right: 6px; vertical-align: middle; letter-spacing: 0.4px; }
+
+        /* Mode Visibility */
+        body.mode-pc .settings-bar { display: none !important; }
+        body.mode-mobile .pc-topbar { display: none !important; }
+        body.mode-pc .mobile-mode-pill { display: none !important; }
+
+        /* Floating Pill for Mobile Mode to Switch to PC Mode */
+        .mobile-mode-pill {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            background: rgba(0, 122, 255, 0.95);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0, 122, 255, 0.4);
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            transition: all 0.2s;
+        }
+        .mobile-mode-pill:active { transform: scale(0.96); }
+
+        /* PC Mode Workspace Top Bar */
+        .pc-topbar {
+            background: #1e1e24;
+            color: #fff;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .pc-nav-group { display: flex; align-items: center; gap: 8px; }
+        .pc-nav-link {
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border: 1px solid rgba(255,255,255,0.15);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .pc-nav-link:hover { background: rgba(255,255,255,0.22); color: #fff; }
+        .pc-nav-link.active { background: #28a745; border-color: #28a745; font-weight: 700; }
+        
+        .pc-tool-btn {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+        .pc-tool-btn:hover { background: rgba(255,255,255,0.25); }
+        .pc-tool-btn.btn-accent { background: #007AFF; border-color: #007AFF; }
+        .pc-tool-btn.btn-accent:hover { background: #005ecb; }
+        .pc-tool-btn.btn-success { background: #28a745; border-color: #28a745; }
+        .pc-tool-btn.btn-success:hover { background: #218838; }
+        .pc-tool-btn.btn-danger { background: #dc3545; border-color: #dc3545; }
+        .pc-tool-btn.btn-danger:hover { background: #c82333; }
+
+        /* Workspace & Zoom Area */
+        .workspace-area {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 10px 0 40px 0;
+            overflow-x: auto;
+        }
+        .page-scaler {
+            transform-origin: top center;
+            transition: transform 0.15s ease-out;
+        }
+
+        /* Main Watermark (Untouched) */
+        .watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.08; pointer-events: none; width: 70%; z-index: 0; }
+
+        /* DEVELOPER WATERMARK (Untouched) */
+        .dev-watermark {
+            text-align: right;
+            font-family: 'Courier New', monospace;
+            font-size: 10pt;
+            font-weight: bold;
+            color: #000;
+            margin-top: 15px; 
+            margin-right: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Inputs (Untouched) */
+        input { border: none; background: rgba(255, 255, 0, 0.05); font-family: inherit; font-size: inherit; width: 100%; padding: 0; text-align: center; height: 100%; }
+        input:focus { background: rgba(255, 255, 0, 0.2); outline: none; }
+        .line-input { border-bottom: 1px dotted #000; background: transparent; text-align: left; padding-left: 5px; }
+        .box-input { border: 1px solid #000; text-align: center; height: 22px; }
+        input.readonly { background-color: #f0f0f0; font-weight: bold; color: #333; }
+
+        /* Header (Untouched) */
+        .header { display: flex; align-items: center; margin-bottom: 5px; position: relative; z-index: 1; border-bottom: 1px solid #000; padding-bottom: 5px; }
+        .logo { width: 50px; height: 50px; border: 1px solid #fff; margin-right: 10px; display: flex; align-items: center; justify-content: center; }
+        .logo img { max-width: 100%; max-height: 100%; }
+        .title-block { flex: 1; text-align: center; }
+        .title-block h2 { margin: 0; font-size: 13pt; font-weight: bold; text-transform: uppercase; }
+        .title-block h3 { margin: 0; font-size: 10pt; font-weight: normal; }
+        .title-block h4 { margin: 2px 0 0 0; font-size: 10pt; font-weight: bold; text-decoration: underline; }
+        .form-box { border: 2px solid #000; padding: 3px 6px; font-weight: bold; font-size: 9pt; white-space: nowrap; margin-left: 10px; }
+
+        /* Rows (Untouched) */
+        .row { display: flex; margin-bottom: 3px; align-items: center; position: relative; z-index: 1; }
+        .label { white-space: nowrap; margin-right: 5px; font-weight: bold; font-size: 10pt; }
+        
+        /* Grid Boxes (Untouched) */
+        .grid-row { display: flex; margin-bottom: 5px; align-items: center; position: relative; z-index: 1; }
+        .box-container { display: flex; border: 1px solid #000; height: 20px; background: white; }
+        .box-cell { width: 20px; border-right: 1px solid #000; }
+        .box-cell:last-child { border-right: none; }
+
+        /* Spread Row (Untouched) */
+        .spread-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+            width: 100%;
+        }
+
+        /* Tables (Untouched) */
+        .section-header { text-align: center; font-weight: bold; background: #ddd; border: 1px solid #000; padding: 2px; margin-top: 5px; font-size: 9pt; position: relative; z-index: 1; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 2px; position: relative; z-index: 1; }
+        th, td { border: 1px solid #000; padding: 2px 4px; font-size: 9.5pt; height: 18px; }
+        th { background: #f9f9f9; font-weight: bold; text-align: center; vertical-align: middle; padding: 0; font-size: 9pt; }
+        td.label-col { width: 25%; text-align: left; padding-left: 5px; font-weight: bold; }
+        
+        /* Footer (Untouched) */
+        .footer-text { margin-top: 8px; font-size: 10pt; line-height: 1.4; position: relative; z-index: 1; text-align: justify; }
+        .sig-row { display: flex; justify-content: space-between; margin-top: 28px; position: relative; z-index: 1; }
+        .sig-box { text-align: center; width: 200px; border-top: 1px solid #000; padding-top: 2px; font-size: 9pt; }
+
+        /* STRICT A4 PRINT RULES (100% PRESERVED) */
+        @media print {
+            @page { size: A4 portrait; margin: 0; }
+            body { background: white !important; margin: 0 !important; padding: 0 !important; }
+            .workspace-area { padding: 0 !important; margin: 0 !important; display: block !important; overflow: visible !important; }
+            .page-scaler { transform: none !important; margin: 0 !important; }
+            .page { width: 210mm !important; height: 297mm !important; margin: 0 !important; padding: 10mm !important; box-shadow: none !important; border: none !important; page-break-after: avoid; page-break-inside: avoid; }
+            .settings-bar, .pc-topbar, .mobile-mode-pill { display: none !important; }
+            input { background: transparent !important; }
+            input.readonly { background: transparent !important; }
+            .watermark { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            table, tr, td, div { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body class="mode-mobile">
+
+<!-- 1. MOBILE SETTINGS BAR -->
+<div class="settings-bar">
+    <span class="mode-5pp-tag">5+PP</span>
+    <strong>MEMORY MODE</strong>
+    <button class="settings-btn" onclick="clearData()">🗑️ CLEAR DATA</button>
+    <button class="print-btn" onclick="window.print()">🖨️ PRINT PDF</button>
+</div>
+
+<!-- Floating pill to switch to PC mode from mobile view -->
+<div class="mobile-mode-pill" onclick="toggleMode('pc')" title="Switch to PC Mode">
+    <span>💻 Switch to PC Mode</span>
+</div>
+
+<!-- 2. PC TOPBAR -->
+<div class="pc-topbar">
+    <div class="pc-nav-group">
+        <a href="index.html" class="pc-nav-link">🏠 Dashboard</a>
+        <a href="5ppform_c.html" class="pc-nav-link">📄 Form C</a>
+        <a href="5ppform_m.html" class="pc-nav-link active">📝 Form M</a>
+        <a href="5ppschool_data.html" class="pc-nav-link">🏫 School Data</a>
+        <span class="mode-5pp-tag">5+PP MODE</span>
+    </div>
+
+    <!-- Zoom Controls -->
+    <div class="pc-nav-group">
+        <button class="pc-tool-btn" onclick="zoomOut()" title="Zoom Out">🔍-</button>
+        <button class="pc-tool-btn" onclick="zoomReset()" id="zoomLevelBtn" title="Reset Zoom">100%</button>
+        <button class="pc-tool-btn" onclick="zoomIn()" title="Zoom In">🔍+</button>
+        <button class="pc-tool-btn" onclick="zoomFitHeight()" title="Fit entire A4 page to screen height">↕ Fit Page</button>
+        <button class="pc-tool-btn" onclick="zoomFitWidth()" title="Fit A4 page width">↔ Fit Width</button>
+    </div>
+
+    <!-- Productivity Tools -->
+    <div class="pc-nav-group">
+        <button class="pc-tool-btn btn-success" onclick="importFromFormC()" title="Auto-fill Cooking Days, MDM Takers, Rice & Cost from 5+PP Form C">📥 Import from Form C</button>
+        <button class="pc-tool-btn" onclick="window.print()" title="Print strict A4 government form">🖨️ Print PDF (A4)</button>
+        <button class="pc-tool-btn btn-danger" onclick="clearData()" title="Clear form data">🗑️ Clear All</button>
+        <button class="pc-tool-btn" onclick="toggleMode('mobile')" title="Switch to Mobile View">📱 Mobile View</button>
+    </div>
+</div>
+
+<!-- WORKSPACE AREA WITH PRECISE A4 SCALER -->
+<div class="workspace-area" id="workspaceArea">
+<div class="page-scaler" id="pageScaler">
+
+<div class="page">
+    <div class="watermark"><svg viewBox="0 0 500 500"><text x="50%" y="50%" fill="#000" font-size="60" font-weight="bold" font-family="Arial" text-anchor="middle" transform="rotate(-45 250 250)">PM POSHAN</text><text x="50%" y="65%" fill="#000" font-size="40" font-family="Arial" text-anchor="middle" transform="rotate(-45 250 250)">W.B. GOVT</text></svg></div>
+
+    <div class="header">
+        <div class="logo"><img src="logo.png" alt="LOGO"></div>
+        <div class="title-block">
+            <h2>Cooked Mid Day Meal Programme</h2>
+            <h3>School Education Department, Government of West Bengal</h3>
+            <h4>Month Wise Utilization</h4>
+            <div style="font-size: 9pt; font-weight: normal;">[To be filled up in English Block Capital in only]</div>
+        </div>
+        <div class="form-box">Form - M</div>
+    </div>
+
+    <div class="row"><div class="label">For the Month</div><input type="text" class="line-input" id="u_month"><div class="label" style="margin-left:10px;">Year</div><input type="text" class="line-input" style="width: 60px;" id="u_year"></div>
+    <div class="row"><div class="label">District</div><input type="text" class="line-input" id="u_dist"><div class="label" style="margin-left:10px;">Sub-Division</div><input type="text" class="line-input" id="u_subdiv"></div>
+    <div class="row"><div class="label">Block/Municipality</div><input type="text" class="line-input" id="u_block"><div class="label" style="margin-left:10px;">Name of G.P/Ward</div><input type="text" class="line-input" id="u_gp"></div>
+    <div class="row"><div class="label">Name of School/ SSK/MSK/Madrasah</div><input type="text" class="line-input" id="u_school"></div>
+
+    <div class="grid-row" style="margin-top: 10px;">
+        <div class="label" style="width: 100px;">DISE Code</div>
+        <div class="box-container" id="dise_container"></div>
+    </div>
+
+    <div class="spread-row" style="margin-top: 5px;">
+        <div class="label">No. of Cooking Days</div>
+        <div class="box-container" style="width: 70px;"><div class="box-cell" style="width:100%"><input id="u_cook_days"></div></div>
+        
+        <div class="label">No. of MDM takers</div>
+        <div class="box-container" style="width: 120px;"><div class="box-cell" style="width:100%"><input id="u_mdm_takers"></div></div>
+    </div>
+
+    <div class="row" style="margin-top: 5px;">
+        <div class="label">Name of Self Help Group</div>
+        <input type="text" class="box-input" style="text-align: left; padding-left: 5px; height: 22px; flex: 1;" id="u_shg_name">
+    </div>
+    
+    <div class="grid-row">
+        <div class="label" style="width: 90px;">Bank Name</div>
+        <input type="text" class="box-input" style="width: 150px; height: 22px;" id="u_bank_name">
+        <div class="label" style="width: 90px; margin-left: 10px;">Account No.</div>
+        <div class="box-container" style="flex:1;" id="acc_container"></div>
+    </div>
+
+    <div class="section-header">FOOD GRAINS UTILIZATION</div>
+    <table>
+        <thead>
+            <tr><th style="width: 20%;">Category</th><th>Opening balance<br>(Kg)</th><th>Received<br>(Kg)</th><th>Utilized<br>(Kg)</th><th>Closing balance<br>(Kg)</th></tr>
+        </thead>
+        <tbody>
+            <tr><td class="label-col">Bal Vatika:</td><td><input type="number" id="rice_bv_open" oninput="calcRice()"></td><td><input type="number" id="rice_bv_recv" oninput="calcRice()"></td><td><input type="number" id="rice_bv_util" oninput="calcRice()"></td><td><input type="number" id="rice_bv_close" class="readonly" readonly></td></tr>
+            <tr><td class="label-col">Class I-IV:</td><td><input type="number" id="rice_iv_open" oninput="calcRice()"></td><td><input type="number" id="rice_iv_recv" oninput="calcRice()"></td><td><input type="number" id="rice_iv_util" oninput="calcRice()"></td><td><input type="number" id="rice_iv_close" class="readonly" readonly></td></tr>
+            <tr><td class="label-col">Class V:</td><td><input type="number" id="rice_v_open" oninput="calcRice()"></td><td><input type="number" id="rice_v_recv" oninput="calcRice()"></td><td><input type="number" id="rice_v_util" oninput="calcRice()"></td><td><input type="number" id="rice_v_close" class="readonly" readonly></td></tr>
+        </tbody>
+    </table>
+
+    <div class="section-header" style="margin-top: 5px;">COOKING COST UTILIZATION</div>
+    <table>
+        <thead>
+            <tr><th style="width: 20%;">Category</th><th>Opening balance<br>(Rs)</th><th>Received<br>(Rs)</th><th>Utilized<br>(Rs)</th><th>Closing balance<br>(Rs)</th></tr>
+        </thead>
+        <tbody>
+            <tr><td class="label-col">Bal Vatika:</td><td><input type="number" id="cost_bv_open" oninput="calcCost()"></td><td><input type="number" id="cost_bv_recv" oninput="calcCost()"></td><td><input type="number" id="cost_bv_util" oninput="calcCost()"></td><td><input type="number" id="cost_bv_close" class="readonly" readonly></td></tr>
+            <tr><td class="label-col">Class I-IV:</td><td><input type="number" id="cost_iv_open" oninput="calcCost()"></td><td><input type="number" id="cost_iv_recv" oninput="calcCost()"></td><td><input type="number" id="cost_iv_util" oninput="calcCost()"></td><td><input type="number" id="cost_iv_close" class="readonly" readonly></td></tr>
+            <tr><td class="label-col">Class V:</td><td><input type="number" id="cost_v_open" oninput="calcCost()"></td><td><input type="number" id="cost_v_recv" oninput="calcCost()"></td><td><input type="number" id="cost_v_util" oninput="calcCost()"></td><td><input type="number" id="cost_v_close" class="readonly" readonly></td></tr>
+        </tbody>
+    </table>
+
+    <div class="section-header" style="margin-top: 5px;">OTHER EXPENDITURE</div>
+    <table>
+        <thead><tr><th style="width: 30%;">Items</th><th style="width: 40%;">Quantity</th><th style="width: 30%;">Cost (Rs)</th></tr></thead>
+        <tbody>
+            <tr><td class="label-col">Vegetable</td><td style="display:flex;"><input id="qty_veg"><span>KG</span></td><td><input type="number" id="exp_veg" oninput="calcExp()"></td></tr>
+            <tr><td class="label-col">Pulse</td><td style="display:flex;"><input id="qty_pulse"><span>KG</span></td><td><input type="number" id="exp_pulse" oninput="calcExp()"></td></tr>
+            <tr><td class="label-col">Oil</td><td style="display:flex;"><input id="qty_oil"><span>KG</span></td><td><input type="number" id="exp_oil" oninput="calcExp()"></td></tr>
+            <tr><td class="label-col">Spice</td><td style="display:flex;"><input id="qty_spice"><span>KG</span></td><td><input type="number" id="exp_spice" oninput="calcExp()"></td></tr>
+            <tr><td class="label-col">Soya bean</td><td style="display:flex;"><input id="qty_soya"><span>KG</span></td><td><input type="number" id="exp_soya" oninput="calcExp()"></td></tr>
+            <tr><td class="label-col">Fuel</td><td style="display:flex;"><input id="qty_fuel"><span>KG</span></td><td><input type="number" id="exp_fuel" oninput="calcExp()"></td></tr>
+            <tr><td class="label-col">Others</td><td style="display:flex;"><input id="qty_other"><span>KG</span></td><td><input type="number" id="exp_other" oninput="calcExp()"></td></tr>
+            <tr style="background: #eee; font-weight: bold;"><td colspan="2" style="text-align: right; padding-right: 10px;">Total Expenditure</td><td><input type="number" id="exp_total" class="readonly" readonly></td></tr>
+            <tr><td colspan="2" style="text-align: right; padding-right: 10px; font-weight: bold;">Honorarium for SHG</td><td><input type="number" id="exp_honorarium" oninput="calcExp()"></td></tr>
+            <tr style="background: #ddd; font-weight: bold; border-top: 2px solid #000;"><td colspan="2" style="text-align: right; padding-right: 10px;">Grand Total Expenditure:</td><td><input type="number" id="exp_grand_total" class="readonly" readonly></td></tr>
+        </tbody>
+    </table>
+
+    <div class="footer-text">
+        (You are therefore requested to please remit the aforesaid amount of Rs. 
+        <input type="text" class="line-input" style="width: 100px; font-weight: bold;" id="u_remit_amt"> 
+        spent by us to our Bank Account as early as possible and obliged.)
+    </div>
+
+    <div class="sig-row">
+        <div class="sig-box">Head Teacher/ Teacher-in-Charge along with Seal</div>
+        <div class="sig-box">Signature & Seal of the Group Leader</div>
+    </div>
+
+    <div class="dev-watermark">Developed by Jyotirmoy Ghosh</div>
+</div>
+
+</div>
+</div>
+
+<script>
+    const STORAGE_KEY = 'mdm_5pp_form_m_final';
+    const FORM_C_KEY = 'mdm_5pp_form_c_final';
+    let currentScale = 1.0;
+
+    // --- 1. INITIALIZATION ---
+    window.onload = function() {
+        createBoxes('dise_container', 11, 'dise');
+        createBoxes('acc_container', 16, 'acc');
+        
+        applyMode(getActiveMode());
+
+        document.querySelectorAll('input').forEach(el => {
+            el.addEventListener('input', saveData);
+        });
+        
+        loadData();
+        setupBoxEnhancements();
+
+        if (getActiveMode() === 'pc') {
+            setTimeout(zoomFitHeight, 150);
+        }
+    };
+
+    // --- 2. MODE MANAGEMENT ---
+    function getActiveMode() {
+        let saved = localStorage.getItem('mdm_view_mode');
+        if (saved === 'pc' || saved === 'mobile') return saved;
+        return window.innerWidth >= 992 ? 'pc' : 'mobile';
+    }
+
+    function toggleMode(targetMode) {
+        let newMode = targetMode || (document.body.classList.contains('mode-pc') ? 'mobile' : 'pc');
+        localStorage.setItem('mdm_view_mode', newMode);
+        applyMode(newMode);
+    }
+
+    function applyMode(mode) {
+        if (mode === 'pc') {
+            document.body.classList.remove('mode-mobile');
+            document.body.classList.add('mode-pc');
+        } else {
+            document.body.classList.remove('mode-pc');
+            document.body.classList.add('mode-mobile');
+            resetZoom();
+        }
+    }
+
+    // --- 3. ZOOM SYSTEM FOR PC ---
+    function setZoom(scale) {
+        currentScale = Math.max(0.4, Math.min(1.5, scale));
+        let scaler = document.getElementById('pageScaler');
+        scaler.style.transform = `scale(${currentScale})`;
+        let btn = document.getElementById('zoomLevelBtn');
+        if(btn) btn.innerText = Math.round(currentScale * 100) + '%';
+    }
+    function zoomIn() { setZoom(currentScale + 0.08); }
+    function zoomOut() { setZoom(currentScale - 0.08); }
+    function zoomReset() { setZoom(1.0); }
+    function resetZoom() {
+        let scaler = document.getElementById('pageScaler');
+        if (scaler) scaler.style.transform = 'none';
+        currentScale = 1.0;
+    }
+    function zoomFitHeight() {
+        let topbar = document.querySelector('.pc-topbar');
+        let topH = topbar ? topbar.offsetHeight : 50;
+        let availH = window.innerHeight - topH - 35;
+        let s = availH / 1140;
+        setZoom(s);
+    }
+    function zoomFitWidth() {
+        let area = document.getElementById('workspaceArea');
+        let availW = (area ? area.clientWidth : window.innerWidth) - 40;
+        let s = availW / 820;
+        setZoom(s);
+    }
+
+    // --- 4. BOX CREATION ---
+    function createBoxes(id, n, prefix) {
+        let c = document.getElementById(id);
+        for(let i=1; i<=n; i++) {
+            let d = document.createElement('div');
+            d.className = 'box-cell';
+            if(prefix === 'acc') d.style.width = "100%";
+            d.innerHTML = `<input id="${prefix}_${i}" maxlength="1" data-box-prefix="${prefix}" data-box-index="${i}">`;
+            c.appendChild(d);
+        }
+    }
+
+    // --- 5. CALCULATIONS (Bal Vatika, Class I-IV, Class V) ---
+    function calcRice() {
+        ['bv', 'iv', 'v'].forEach(g => {
+            let o = parseFloat(document.getElementById(`rice_${g}_open`).value)||0;
+            let r = parseFloat(document.getElementById(`rice_${g}_recv`).value)||0;
+            let u = parseFloat(document.getElementById(`rice_${g}_util`).value)||0;
+            document.getElementById(`rice_${g}_close`).value = (o+r-u).toFixed(2);
+        });
+        saveData();
+    }
+    function calcCost() {
+        ['bv', 'iv', 'v'].forEach(g => {
+            let o = parseFloat(document.getElementById(`cost_${g}_open`).value)||0;
+            let r = parseFloat(document.getElementById(`cost_${g}_recv`).value)||0;
+            let u = parseFloat(document.getElementById(`cost_${g}_util`).value)||0;
+            document.getElementById(`cost_${g}_close`).value = (o+r-u).toFixed(2);
+        });
+        saveData();
+    }
+    function calcExp() {
+        let tot = 0;
+        ['veg','pulse','oil','spice','soya','fuel','other'].forEach(i => tot += parseFloat(document.getElementById(`exp_${i}`).value)||0);
+        document.getElementById('exp_total').value = tot.toFixed(2);
+        let hon = parseFloat(document.getElementById('exp_honorarium').value)||0;
+        document.getElementById('exp_grand_total').value = (tot+hon).toFixed(2);
+        saveData();
+    }
+
+    // --- 6. MEMORY ---
+    function saveData() {
+        let data = {};
+        document.querySelectorAll('input').forEach(i => { if(i.id) data[i.id] = i.value; });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+    function loadData() {
+        let d = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if(d) {
+            for(let k in d) if(document.getElementById(k)) document.getElementById(k).value = d[k];
+            calcRice(); calcCost(); calcExp();
+        }
+    }
+    function clearData() {
+        if(confirm("Clear All 5+PP Form M Data?")) { localStorage.removeItem(STORAGE_KEY); location.reload(); }
+    }
+
+    // --- 7. PC PRODUCTIVITY: AUTO-ADVANCE & PASTE ON DIGIT BOXES ---
+    function setupBoxEnhancements() {
+        document.querySelectorAll('input[data-box-prefix]').forEach(input => {
+            input.addEventListener('input', function() {
+                let prefix = this.dataset.boxPrefix;
+                let idx = parseInt(this.dataset.boxIndex);
+                if(this.value.length >= 1) {
+                    this.value = this.value.slice(0, 1);
+                    let next = document.getElementById(`${prefix}_${idx + 1}`);
+                    if(next) next.focus();
+                }
+            });
+
+            input.addEventListener('keydown', function(e) {
+                let prefix = this.dataset.boxPrefix;
+                let idx = parseInt(this.dataset.boxIndex);
+                if(e.key === 'Backspace' && !this.value) {
+                    let prev = document.getElementById(`${prefix}_${idx - 1}`);
+                    if(prev) { prev.focus(); prev.value = ''; }
+                } else if(e.key === 'ArrowLeft') {
+                    let prev = document.getElementById(`${prefix}_${idx - 1}`);
+                    if(prev) prev.focus();
+                } else if(e.key === 'ArrowRight') {
+                    let next = document.getElementById(`${prefix}_${idx + 1}`);
+                    if(next) next.focus();
+                }
+            });
+
+            input.addEventListener('paste', function(e) {
+                e.preventDefault();
+                let paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+                if(!paste) return;
+                let prefix = this.dataset.boxPrefix;
+                let startIdx = parseInt(this.dataset.boxIndex);
+                for(let i = 0; i < paste.length; i++) {
+                    let target = document.getElementById(`${prefix}_${startIdx + i}`);
+                    if(target) { target.value = paste[i]; target.focus(); }
+                }
+                saveData();
+            });
+        });
+    }
+
+    // --- 8. PC PRODUCTIVITY: IMPORT TOTALS FROM 5+PP FORM C ---
+    function importFromFormC() {
+        let cData = JSON.parse(localStorage.getItem(FORM_C_KEY));
+        if(!cData) {
+            alert("⚠️ 5+PP Form C has no saved data yet. Please fill 5+PP Form C first.");
+            return;
+        }
+
+        let cookDays = 0;
+        let grandMT = parseFloat(cData['grand_mt_total']) || 0;
+        let bvMT = parseFloat(cData['summ_bv_mt']) || 0;
+        let pMT = parseFloat(cData['summ_p_mt']) || 0;
+        let vMT = parseFloat(cData['summ_v_mt']) || 0;
+        let riceRate = parseFloat(cData['riceRate']) || 100;
+        let costRate = parseFloat(cData['costRate']) || 5.45;
+
+        for(let i=1; i<=26; i++) {
+            let mt = parseFloat(cData[`r${i}_tot_mt`]) || 0;
+            let cp = parseFloat(cData[`r${i}_tot_cp`]) || 0;
+            if(mt > 0 || cp > 0) cookDays++;
+        }
+
+        let bvRice, pRice, vRice, bvCost, pCost, vCost;
+        if (cData['adv_enabled'] === '1') {
+            let bvR = parseFloat(cData['adv_rice_0']) || 0;
+            let bvC = parseFloat(cData['adv_cost_0']) || 0;
+            bvRice = ((bvMT * bvR) / 1000).toFixed(2);
+            bvCost = (bvMT * bvC).toFixed(2);
+            let pRVal = 0, pCVal = 0;
+            for (let g = 1; g <= 4; g++) {
+                let colMT = parseFloat(cData[`col_${g}_mt`]) || 0;
+                pRVal += (colMT * (parseFloat(cData[`adv_rice_${g}`]) || 0)) / 1000;
+                pCVal += colMT * (parseFloat(cData[`adv_cost_${g}`]) || 0);
+            }
+            pRice = pRVal.toFixed(2);
+            pCost = pCVal.toFixed(2);
+            let vR = parseFloat(cData['adv_rice_5']) || 0;
+            let vC = parseFloat(cData['adv_cost_5']) || 0;
+            vRice = ((vMT * vR) / 1000).toFixed(2);
+            vCost = (vMT * vC).toFixed(2);
+        } else {
+            bvRice = ((bvMT * riceRate) / 1000).toFixed(2);
+            pRice = ((pMT * riceRate) / 1000).toFixed(2);
+            vRice = ((vMT * riceRate) / 1000).toFixed(2);
+            bvCost = (bvMT * costRate).toFixed(2);
+            pCost = (pMT * costRate).toFixed(2);
+            vCost = (vMT * costRate).toFixed(2);
+        }
+
+        document.getElementById('u_cook_days').value = cookDays || '';
+        document.getElementById('u_mdm_takers').value = grandMT || '';
+        document.getElementById('rice_bv_util').value = bvRice;
+        document.getElementById('rice_iv_util').value = pRice;
+        document.getElementById('rice_v_util').value = vRice;
+        document.getElementById('cost_bv_util').value = bvCost;
+        document.getElementById('cost_iv_util').value = pCost;
+        document.getElementById('cost_v_util').value = vCost;
+
+        calcRice();
+        calcCost();
+        saveData();
+
+        alert(`✅ Imported successfully from 5+PP Form C!\n\n• Cooking Days: ${cookDays}\n• MDM Takers: ${grandMT}\n• Bal Vatika Rice: ${bvRice} kg | Cost: ₹${bvCost}\n• Class I-IV Rice: ${pRice} kg | Cost: ₹${pCost}\n• Class V Rice: ${vRice} kg | Cost: ₹${vCost}`);
+    }
+</script>
+</body>
+</html>

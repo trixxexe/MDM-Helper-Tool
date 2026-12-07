@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form C (5+PP Mode) - Monthly Coverage</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: "Times New Roman", Times, serif; margin: 0; padding: 0; background-color: #555; font-size: 10pt; }
+        
+        /* STRICT A4 DIMENSIONS - UNTOUCHED */
+        .page { background: white; width: 210mm; height: 297mm; margin: 20px auto; padding: 10mm; position: relative; box-shadow: 0 0 10px rgba(0,0,0,0.5); overflow: hidden; display: flex; flex-direction: column; }
+        
+        /* Mobile Settings Bar */
+        .settings-bar { background: #222; color: white; padding: 10px; text-align: center; font-family: sans-serif; }
+        .settings-bar input { width: 50px; text-align: center; background: white; color: black; border: none; padding: 2px; }
+        .settings-bar input:disabled { opacity: 0.45; background: #ccc; }
+        .btn { border: none; padding: 5px 15px; cursor: pointer; font-weight: bold; margin-left: 10px; border-radius: 3px; }
+        .btn-clear { background: #d9534f; color: white; } .btn-print { background: white; color: black; }
+        .btn-adv { background: #444; color: #fff; border: 1px solid #666; }
+        .btn-adv.btn-adv-active { background: #f59e0b; color: #111; border-color: #f59e0b; }
+        .mode-5pp-tag { display: inline-block; background: #10b981; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 4px; margin-right: 6px; vertical-align: middle; letter-spacing: 0.4px; }
+
+        /* Mode Visibility */
+        body.mode-pc .settings-bar { display: none !important; }
+        body.mode-mobile .pc-topbar { display: none !important; }
+        body.mode-pc .mobile-mode-pill { display: none !important; }
+
+        /* Floating Pill for Mobile Mode to Switch to PC Mode */
+        .mobile-mode-pill {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            background: rgba(0, 122, 255, 0.95);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0, 122, 255, 0.4);
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            transition: all 0.2s;
+        }
+        .mobile-mode-pill:active { transform: scale(0.96); }
+
+        /* PC Mode Workspace Top Bar */
+        .pc-topbar {
+            background: #1e1e24;
+            color: #fff;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .pc-nav-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .pc-nav-link {
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border: 1px solid rgba(255,255,255,0.15);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .pc-nav-link:hover { background: rgba(255,255,255,0.22); color: #fff; }
+        .pc-nav-link.active { background: #007AFF; border-color: #007AFF; font-weight: 700; }
+        
+        .pc-tool-btn {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+        .pc-tool-btn:hover { background: rgba(255,255,255,0.25); }
+        .pc-tool-btn.btn-accent { background: #007AFF; border-color: #007AFF; }
+        .pc-tool-btn.btn-accent:hover { background: #005ecb; }
+        .pc-tool-btn.btn-success { background: #28a745; border-color: #28a745; }
+        .pc-tool-btn.btn-success:hover { background: #218838; }
+        .pc-tool-btn.btn-danger { background: #dc3545; border-color: #dc3545; }
+        .pc-tool-btn.btn-danger:hover { background: #c82333; }
+        .pc-tool-btn.btn-adv-active { background: #f59e0b; border-color: #f59e0b; color: #111; font-weight: 700; }
+        .pc-tool-btn.btn-adv-active:hover { background: #d97706; color: #111; }
+
+        .pc-input-group { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; transition: opacity 0.2s; }
+        .pc-input-group input { width: 55px; padding: 4px 6px; border-radius: 4px; border: none; text-align: center; font-weight: bold; }
+        .pc-input-group.disabled-rate { opacity: 0.45; }
+        .pc-input-group.disabled-rate input { background: #ccc; cursor: not-allowed; }
+
+        /* Advanced Per-Class Rates Modal (PC & Mobile) */
+        .adv-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .adv-modal-overlay.open { display: flex; }
+        .adv-modal {
+            background: #ffffff;
+            color: #1e1e24;
+            width: 520px;
+            max-width: 94vw;
+            max-height: 92vh;
+            overflow-y: auto;
+            border-radius: 14px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            animation: advSlideIn 0.18s ease-out;
+        }
+        @keyframes advSlideIn { from { opacity: 0; transform: translateY(-12px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .adv-modal-header {
+            background: #1e1e24;
+            color: #fff;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .adv-modal-header h3 { margin: 0; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .adv-close-btn { background: transparent; border: none; color: #aaa; font-size: 20px; cursor: pointer; line-height: 1; padding: 0 4px; }
+        .adv-close-btn:hover { color: #fff; }
+        .adv-modal-body { padding: 16px 18px; font-size: 13px; }
+        .adv-subtitle { color: #555; font-size: 12px; margin-bottom: 12px; line-height: 1.4; }
+        .adv-status-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .adv-status-banner.active { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+        .adv-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 13px; }
+        .adv-table th { background: #f8fafc; color: #334155; font-weight: 700; padding: 8px 10px; border: 1px solid #e2e8f0; text-align: left; height: auto; }
+        .adv-table td { padding: 6px 10px; border: 1px solid #e2e8f0; height: auto; text-align: left; }
+        .adv-table td.class-name { font-weight: 700; color: #1e293b; }
+        .adv-table input {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+            height: auto;
+        }
+        .adv-table input:focus { border-color: #007AFF; background: #f0f7ff; }
+        .adv-quick-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+        .adv-mini-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .adv-mini-btn:hover { background: #e2e8f0; }
+        .adv-modal-footer {
+            padding: 12px 18px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .adv-btn { border: none; padding: 8px 14px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .adv-btn-secondary { background: #e2e8f0; color: #334155; }
+        .adv-btn-secondary:hover { background: #cbd5e1; }
+        .adv-btn-off { background: #fee2e2; color: #b91c1c; }
+        .adv-btn-off:hover { background: #fecaca; }
+        .adv-btn-primary { background: #007AFF; color: #fff; }
+        .adv-btn-primary:hover { background: #0062cc; }
+
+        /* Workspace & Zoom Area */
+        .workspace-area {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 10px 0 40px 0;
+            overflow-x: auto;
+        }
+        .page-scaler {
+            transform-origin: top center;
+            transition: transform 0.15s ease-out;
+        }
+
+        /* General Styles (Untouched) */
+        .watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.08; pointer-events: none; width: 70%; z-index: 0; }
+        .dev-watermark { text-align: right; font-family: 'Courier New', monospace; font-size: 10pt; font-weight: bold; margin-top: 5px; margin-right: 5px; text-transform: uppercase; position: relative; z-index: 10; }
+        
+        /* Inputs (Untouched) */
+        input { border: none; background: rgba(255, 255, 0, 0.05); font-family: inherit; font-size: inherit; width: 100%; height: 100%; text-align: center; padding: 0; }
+        input:focus { background: rgba(255, 255, 0, 0.2); outline: none; }
+        .line-input { border-bottom: 1px dotted #000; background: transparent; text-align: left; padding-left: 5px; height: auto; }
+        input.readonly { background-color: #f0f0f0; font-weight: bold; color: #333; }
+        .error-bg { background-color: #ffcccc !important; color: red !important; font-weight: bold; }
+
+        /* Header Layout (Untouched) */
+        .header { display: flex; align-items: flex-start; margin-bottom: 10px; position: relative; z-index: 1; border-bottom: 2px solid #000; padding-bottom: 5px; }
+        .logo { width: 60px; height: 60px; margin-right: 10px; display: flex; align-items: center; justify-content: center; } 
+        .logo img { max-width: 100%; max-height: 100%; }
+        .title-block { flex: 1; text-align: center; }
+        .title-block h2 { margin: 0; font-size: 12pt; text-transform: uppercase; font-weight: bold; }
+        .title-block h3 { margin: 2px 0; font-size: 10pt; font-weight: bold; }
+        .form-box { border: 2px solid #000; padding: 4px 8px; font-weight: bold; font-size: 10pt; white-space: nowrap; height: fit-content; margin-top: 10px; }
+
+        /* Top Fields (Untouched) */
+        .field-row { display: flex; margin-bottom: 4px; align-items: flex-end; position: relative; z-index: 1; }
+        .field-label { white-space: nowrap; margin-right: 5px; font-weight: bold; }
+        .field-input { flex: 1; border-bottom: 1px dotted #000; }
+
+        /* Enrollment Section (Untouched) */
+        .enrollment-section { margin: 10px 0; position: relative; z-index: 1; }
+        .enroll-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+        
+        /* BOX FIXES (Untouched) */
+        .box-group { display: flex; flex-wrap: nowrap; }
+        .num-box { 
+            width: 22px; height: 22px; 
+            border: 1px solid #000; 
+            margin-right: -1px; 
+            background: white; 
+            flex: none; /* Prevents shrinking */
+        }
+        .num-box input { width: 100%; height: 100%; font-size: 11pt; font-weight: bold; }
+
+        /* Split Layout for Classes (Untouched) */
+        .split-container { display: flex; justify-content: space-between; gap: 20px; margin-bottom: 4px; }
+        .split-half { flex: 1; display: flex; justify-content: space-between; align-items: center; }
+
+        /* Table (6 Class Groups + Total = 14 cols) */
+        table { width: 100%; border-collapse: collapse; font-size: 8pt; position: relative; z-index: 1; margin-bottom: 5px; }
+        th, td { border: 1px solid #000; padding: 0; text-align: center; height: 16px; }
+        th { font-weight: bold; background-color: #f9f9f9; vertical-align: middle; padding: 2px 0;}
+        
+        /* Column Widths */
+        .col-sl { width: 22px; } 
+        .col-date { width: 72px; }
+        .col-total { background-color: #f0f0f0; }
+
+        /* Smart Date (Untouched) */
+        .date-cell { position: relative; width: 100%; height: 100%; }
+        .date-text { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; background: transparent; text-align: center; font-size: 8.5pt; z-index: 1; }
+        .date-picker { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; z-index: 2; cursor: pointer; }
+
+        .footer { font-size: 9pt; margin-top: auto; line-height: 1.3; position: relative; z-index: 1; }
+        .sig-block { margin-top: 20px; display: flex; justify-content: flex-end; }
+        .sig-line { border-top: 1px solid #000; width: 200px; text-align: center; padding-top: 2px; }
+
+        /* STRICT A4 PRINT RULES (100% PRESERVED) */
+        @media print {
+            @page { size: A4 portrait; margin: 0; }
+            body { background: white !important; margin: 0 !important; padding: 0 !important; }
+            .workspace-area { padding: 0 !important; margin: 0 !important; display: block !important; overflow: visible !important; }
+            .page-scaler { transform: none !important; margin: 0 !important; }
+            .page { width: 210mm !important; height: 297mm !important; margin: 0 !important; padding: 10mm !important; box-shadow: none !important; border: none !important; }
+            .settings-bar, .pc-topbar, .mobile-mode-pill, .date-picker, .adv-modal-overlay { display: none !important; }
+            input { background: transparent !important; }
+            .error-bg { background-color: transparent !important; color: black !important; }
+        }
+    </style>
+</head>
+<body class="mode-mobile">
+
+<!-- 1. MOBILE SETTINGS BAR -->
+<div class="settings-bar">
+    <span class="mode-5pp-tag">5+PP</span>
+    <strong>SETTINGS:</strong> 
+    <label>Rice(g):</label><input type="number" id="riceRate" value="100" oninput="recalculateAll()"> 
+    <label>Cost(Rs):</label><input type="number" id="costRate" value="5.45" oninput="recalculateAll()"> 
+    <button class="btn btn-adv" id="mobileAdvRateBtn" onclick="openAdvancedRatesModal()">⚙️ Adv</button>
+    <button class="btn btn-clear" onclick="clearData()">🗑️ Clear</button> 
+    <button class="btn btn-print" onclick="window.print()">🖨️ Print</button>
+</div>
+
+<!-- Floating pill to switch to PC mode from mobile view -->
+<div class="mobile-mode-pill" onclick="toggleMode('pc')" title="Switch to PC Mode">
+    <span>💻 Switch to PC Mode</span>
+</div>
+
+<!-- 2. PC TOPBAR -->
+<div class="pc-topbar">
+    <div class="pc-nav-group">
+        <a href="index.html" class="pc-nav-link">🏠 Dashboard</a>
+        <a href="5ppform_c.html" class="pc-nav-link active">📄 Form C</a>
+        <a href="5ppform_m.html" class="pc-nav-link">📝 Form M</a>
+        <a href="5ppschool_data.html" class="pc-nav-link">🏫 School Data</a>
+        <span class="mode-5pp-tag">5+PP MODE</span>
+    </div>
+
+    <!-- Zoom Controls -->
+    <div class="pc-nav-group">
+        <button class="pc-tool-btn" onclick="zoomOut()" title="Zoom Out">🔍-</button>
+        <button class="pc-tool-btn" onclick="zoomReset()" id="zoomLevelBtn" title="Reset Zoom">100%</button>
+        <button class="pc-tool-btn" onclick="zoomIn()" title="Zoom In">🔍+</button>
+        <button class="pc-tool-btn" onclick="zoomFitHeight()" title="Fit entire A4 page to screen height">↕ Fit Page</button>
+        <button class="pc-tool-btn" onclick="zoomFitWidth()" title="Fit A4 page width">↔ Fit Width</button>
+    </div>
+
+    <!-- Productivity Tools & Rates -->
+    <div class="pc-nav-group">
+        <div class="pc-input-group" id="pcRiceGroup">
+            <span style="opacity:0.8;">Rice:</span>
+            <input type="number" id="pcRiceRate" value="100" oninput="syncRates('rice', this.value)">
+            <span style="opacity:0.8;">g</span>
+        </div>
+        <div class="pc-input-group" id="pcCostGroup">
+            <span style="opacity:0.8;">Cost: ₹</span>
+            <input type="number" id="pcCostRate" value="5.45" step="0.01" oninput="syncRates('cost', this.value)">
+        </div>
+        <button class="pc-tool-btn" id="advRateBtn" onclick="openAdvancedRatesModal()" title="Set per-class Rice allotment (g) and Cost rate (Rs)">⚙️ Advanced</button>
+
+        <button class="pc-tool-btn btn-accent" onclick="autoFillDatesPrompt()" title="Auto-fill consecutive school dates (skips Sundays)">📅 Fill Dates</button>
+        <button class="pc-tool-btn btn-accent" onclick="quickFillAttendanceModal()" title="Fast fill uniform attendance across rows">⚡ Quick Fill</button>
+        <button class="pc-tool-btn btn-success" onclick="syncToAllForms()" title="Push calculated totals to 5+PP Form M and School Data">🔄 Sync All</button>
+        <button class="pc-tool-btn" onclick="window.print()" title="Print strict A4 government form">🖨️ Print A4</button>
+        <button class="pc-tool-btn btn-danger" onclick="clearData()" title="Clear form data">🗑️ Clear</button>
+        <button class="pc-tool-btn" onclick="toggleMode('mobile')" title="Switch to Mobile View">📱 Mobile View</button>
+    </div>
+</div>
+
+<!-- ADVANCED PER-CLASS RATES MODAL (PC & MOBILE) -->
+<div class="adv-modal-overlay" id="advRatesModal" onclick="if(event.target===this) closeAdvancedRatesModal()">
+    <div class="adv-modal">
+        <div class="adv-modal-header">
+            <h3>⚙️ Per-Class Rice &amp; Cost Rate (5+PP)</h3>
+            <button class="adv-close-btn" onclick="closeAdvancedRatesModal()" title="Close">&times;</button>
+        </div>
+        <div class="adv-modal-body">
+            <div class="adv-status-banner" id="advStatusBanner">
+                <span id="advStatusText">Mode: Universal Rate (Standard)</span>
+                <span id="advStatusHint" style="font-weight:500; opacity:0.8;">Apply below to enable per-class rates</span>
+            </div>
+            <div class="adv-subtitle">
+                Configure individual Rice allotment (in grams) and Cooking Cost (in ₹) per student for Bal Vatika, Class I–IV, and Class V.
+            </div>
+            <div class="adv-quick-row">
+                <button type="button" class="adv-mini-btn" onclick="fillAdvancedFromUniversal()">📋 Copy Universal Rate to All</button>
+                <button type="button" class="adv-mini-btn" onclick="applyPreset5PP()">🏫 Preset: PP &amp; I–IV (100g / ₹5.45) + V (150g / ₹8.17)</button>
+            </div>
+            <table class="adv-table">
+                <thead>
+                    <tr>
+                        <th style="width: 40%;">Class / Category</th>
+                        <th style="width: 30%; text-align: center;">Rice Allotment (g)</th>
+                        <th style="width: 30%; text-align: center;">Cost Rate (₹)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="class-name">Bal Vatika (PP)</td>
+                        <td><input type="number" id="adv_rice_0" value="100" step="1" min="0"></td>
+                        <td><input type="number" id="adv_cost_0" value="5.45" step="0.01" min="0"></td>
+                    </tr>
+                    <tr>
+                        <td class="class-name">Class I</td>
+                        <td><input type="number" id="adv_rice_1" value="100" step="1" min="0"></td>
+                        <td><input type="number" id="adv_cost_1" value="5.45" step="0.01" min="0"></td>
+                    </tr>
+                    <tr>
+                        <td class="class-name">Class II</td>
+                        <td><input type="number" id="adv_rice_2" value="100" step="1" min="0"></td>
+                        <td><input type="number" id="adv_cost_2" value="5.45" step="0.01" min="0"></td>
+                    </tr>
+                    <tr>
+                        <td class="class-name">Class III</td>
+                        <td><input type="number" id="adv_rice_3" value="100" step="1" min="0"></td>
+                        <td><input type="number" id="adv_cost_3" value="5.45" step="0.01" min="0"></td>
+                    </tr>
+                    <tr>
+                        <td class="class-name">Class IV</td>
+                        <td><input type="number" id="adv_rice_4" value="100" step="1" min="0"></td>
+                        <td><input type="number" id="adv_cost_4" value="5.45" step="0.01" min="0"></td>
+                    </tr>
+                    <tr>
+                        <td class="class-name">Class V</td>
+                        <td><input type="number" id="adv_rice_5" value="100" step="1" min="0"></td>
+                        <td><input type="number" id="adv_cost_5" value="5.45" step="0.01" min="0"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="adv-modal-footer">
+            <button type="button" class="adv-btn adv-btn-off" id="advDisableBtn" onclick="disableAdvancedRates()">Use Universal Rate</button>
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="adv-btn adv-btn-secondary" onclick="closeAdvancedRatesModal()">Cancel</button>
+                <button type="button" class="adv-btn adv-btn-primary" onclick="applyAdvancedRates()">✅ Apply Per-Class Rates</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- WORKSPACE AREA WITH PRECISE A4 SCALER -->
+<div class="workspace-area" id="workspaceArea">
+<div class="page-scaler" id="pageScaler">
+
+<div class="page">
+    <div class="watermark"><svg viewBox="0 0 500 500"><text x="50%" y="50%" fill="#000" font-size="60" font-weight="bold" font-family="Arial" text-anchor="middle" transform="rotate(-45 250 250)">PM POSHAN</text><text x="50%" y="65%" fill="#000" font-size="40" font-family="Arial" text-anchor="middle" transform="rotate(-45 250 250)">W.B. GOVT</text></svg></div>
+    
+    <div class="header">
+        <div class="logo"><img src="logo.png" alt="LOGO"></div>
+        <div class="title-block">
+            <h2>Cooked Mid Day Meal Programme</h2>
+            <h3>School Education Department, Government of West Bengal</h3>
+            <h3>Mid Day Meal Information System</h3>
+            <div style="font-size: 8pt; margin-top: 5px;">MONTHLY COVERAGE REPORT (Form-C)</div>
+        </div>
+        <div class="form-box">FORM - C</div>
+    </div>
+
+    <div class="field-row">
+        <div class="field-label">For the Month:</div><input type="text" class="line-input" style="width: 120px;" id="c_month">
+        <div class="field-label" style="margin-left: 20px;">Year:</div><input type="text" class="line-input" style="width: 60px;" id="c_year">
+    </div>
+    <div class="field-row"><div class="field-label">District:</div><input type="text" class="line-input" id="c_dist"><div class="field-label" style="margin-left: 10px;">Sub-Division:</div><input type="text" class="line-input" id="c_subdiv"></div>
+    <div class="field-row"><div class="field-label">Block/Municipality:</div><input type="text" class="line-input" id="c_block"><div class="field-label" style="margin-left: 10px;">GP/Ward:</div><input type="text" class="line-input" id="c_gp"></div>
+    <div class="field-row"><div class="field-label">School Name:</div><input type="text" class="line-input" id="c_school"></div>
+
+    <div class="enrollment-section">
+        <div class="enroll-row">
+            <div style="display:flex; align-items:center;">
+                <span style="border: 1px solid #000; padding: 2px 5px; font-weight: bold; margin-right: 10px;">DISE Code</span>
+                <div class="box-group" id="dise_container"></div>
+            </div>
+        </div>
+        <div class="enroll-row">
+            <span>Enrolled Students (Bal Vatika):</span>
+            <div class="box-group" id="enr_bv"></div>
+        </div>
+        
+        <div class="split-container">
+            <div class="split-half"><span>Class I:</span><div class="box-group" id="enr_iv"></div></div>
+            <div class="split-half"><span>Class II:</span><div class="box-group" id="enr_iivi"></div></div>
+        </div>
+        <div class="split-container">
+            <div class="split-half"><span>Class III:</span><div class="box-group" id="enr_iiivii"></div></div>
+            <div class="split-half"><span>Class IV:</span><div class="box-group" id="enr_ivviii"></div></div>
+        </div>
+        
+        <div class="enroll-row" style="width: 50%;">
+            <span>Class V:</span>
+            <div class="box-group" id="enr_v"></div>
+        </div>
+    </div>
+    <table id="mainTable">
+        <thead>
+            <tr><th rowspan="3" class="col-sl">Sl.<br>No.</th><th rowspan="3" class="col-date">CMDM<br>Serving<br>Date</th><th colspan="14">No. of Children provided CMDM &amp; Present (Bal Vatika &amp; Class I to V)</th><th rowspan="3" style="width: 38px;">Rice<br>(KG)</th><th rowspan="3" style="width: 44px;">Cost<br>(RS)</th><th rowspan="3" style="width: 58px;">Menu</th></tr>
+            <tr><th colspan="2">Bal Vatika</th><th colspan="2">Class I</th><th colspan="2">Class II</th><th colspan="2">Class III</th><th colspan="2">Class IV</th><th colspan="2">Class V</th><th colspan="2" class="col-total">Total</th></tr>
+            <tr><th>CP</th> <th>MT</th><th>CP</th> <th>MT</th><th>CP</th> <th>MT</th><th>CP</th> <th>MT</th><th>CP</th> <th>MT</th><th>CP</th> <th>MT</th><th class="col-total">CP</th> <th class="col-total">MT</th></tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+            <tr style="font-weight: bold; background: #eee;"><td>Tot</td><td></td><td><input id="col_0_cp" class="readonly"></td> <td><input id="col_0_mt" class="readonly"></td><td><input id="col_1_cp" class="readonly"></td> <td><input id="col_1_mt" class="readonly"></td><td><input id="col_2_cp" class="readonly"></td> <td><input id="col_2_mt" class="readonly"></td><td><input id="col_3_cp" class="readonly"></td> <td><input id="col_3_mt" class="readonly"></td><td><input id="col_4_cp" class="readonly"></td> <td><input id="col_4_mt" class="readonly"></td><td><input id="col_5_cp" class="readonly"></td> <td><input id="col_5_mt" class="readonly"></td><td class="col-total"><input id="grand_cp_total" class="readonly"></td> <td class="col-total"><input id="grand_mt_total" class="readonly"></td><td><input id="grand_rice" class="readonly"></td> <td><input id="grand_cost" class="readonly"></td> <td></td></tr>
+        </tfoot>
+    </table>
+
+    <div class="footer">
+        <div class="field-row">For Primary: Total CP: Class Bal Vatika <input id="summ_bv_cp" class="line-input footer-auto" style="width: 40px; flex: none;">, Total MT : <input id="summ_bv_mt" class="line-input footer-auto" style="width: 40px; flex: none;"></div>
+        <div class="field-row">For Primary: Total CP: Class I - IV <input id="summ_p_cp" class="line-input footer-auto" style="width: 50px; flex: none;">, Total MT : <input id="summ_p_mt" class="line-input footer-auto" style="width: 50px; flex: none;"></div>
+        <div class="field-row">For Class V: Total CP: Class V <input id="summ_v_cp" class="line-input footer-auto" style="width: 50px; flex: none;">, Total MT : <input id="summ_v_mt" class="line-input footer-auto" style="width: 50px; flex: none;"></div>
+        <div class="field-row">Total (PP + I to V): Total CP <input id="summ_all_cp" class="line-input footer-auto" style="width: 50px; flex: none;">, Total MT : <input id="summ_all_mt" class="line-input footer-auto" style="width: 50px; flex: none;"></div>
+        <div style="margin-top: 5px;">CP : Children Present. MT : Mid Day Meal taker.</div>
+        <div class="sig-block"><div class="sig-line">Signature of the HM/ HT with Seal</div></div>
+        <div class="dev-watermark">Developed by Jyotirmoy Ghosh</div>
+    </div>
+</div>
+
+</div>
+</div>
+
+<script>
+    const tbody = document.querySelector('#mainTable tbody');
+    const rowCount = 26;
+    const classCount = 6; // g0: BV, g1: I, g2: II, g3: III, g4: IV, g5: V
+    const STORAGE_KEY = 'mdm_5pp_form_c_final';
+    const FORM_M_KEY = 'mdm_5pp_form_m_final';
+    const SCHOOL_KEY = 'mdm_5pp_school_data';
+    let currentScale = 1.0;
+    let advRatesEnabled = false;
+
+    // --- 1. INITIALIZATION ---
+    window.onload = function() {
+        createBoxes('dise_container', 11, 'dise'); 
+        createBoxes('enr_bv', 4, 'enbv'); 
+        createBoxes('enr_iv', 4, 'eniv'); 
+        createBoxes('enr_iivi', 4, 'eniivi');
+        createBoxes('enr_iiivii', 4, 'eniiivii'); 
+        createBoxes('enr_ivviii', 4, 'enivviii'); 
+        createBoxes('enr_v', 4, 'env');
+
+        // Apply Mode
+        applyMode(getActiveMode());
+
+        document.querySelectorAll('input').forEach(el => { el.addEventListener('input', saveData); });
+        loadData(); 
+
+        // PC Mode Optimizations: Auto-advance & Excel Navigation
+        setupBoxEnhancements();
+        setupTableKeyboardNav();
+
+        if (getActiveMode() === 'pc') {
+            setTimeout(zoomFitHeight, 150);
+        }
+    };
+
+    // --- 2. MODE MANAGEMENT ---
+    function getActiveMode() {
+        let saved = localStorage.getItem('mdm_view_mode');
+        if (saved === 'pc' || saved === 'mobile') return saved;
+        return window.innerWidth >= 992 ? 'pc' : 'mobile';
+    }
+
+    function toggleMode(targetMode) {
+        let newMode = targetMode || (document.body.classList.contains('mode-pc') ? 'mobile' : 'pc');
+        localStorage.setItem('mdm_view_mode', newMode);
+        applyMode(newMode);
+    }
+
+    function applyMode(mode) {
+        if (mode === 'pc') {
+            document.body.classList.remove('mode-mobile');
+            document.body.classList.add('mode-pc');
+            syncRatesToPC();
+        } else {
+            document.body.classList.remove('mode-pc');
+            document.body.classList.add('mode-mobile');
+            resetZoom();
+        }
+    }
+
+    function syncRates(type, val) {
+        if (type === 'rice') {
+            document.getElementById('riceRate').value = val;
+            let pc = document.getElementById('pcRiceRate'); if(pc) pc.value = val;
+        } else {
+            document.getElementById('costRate').value = val;
+            let pc = document.getElementById('pcCostRate'); if(pc) pc.value = val;
+        }
+        recalculateAll();
+    }
+
+    function syncRatesToPC() {
+        let r = document.getElementById('riceRate').value;
+        let c = document.getElementById('costRate').value;
+        let pcr = document.getElementById('pcRiceRate'); if(pcr) pcr.value = r;
+        let pcc = document.getElementById('pcCostRate'); if(pcc) pcc.value = c;
+    }
+
+    // --- 3. ZOOM SYSTEM FOR PC ---
+    function setZoom(scale) {
+        currentScale = Math.max(0.4, Math.min(1.5, scale));
+        let scaler = document.getElementById('pageScaler');
+        scaler.style.transform = `scale(${currentScale})`;
+        let btn = document.getElementById('zoomLevelBtn');
+        if(btn) btn.innerText = Math.round(currentScale * 100) + '%';
+    }
+    function zoomIn() { setZoom(currentScale + 0.08); }
+    function zoomOut() { setZoom(currentScale - 0.08); }
+    function zoomReset() { setZoom(1.0); }
+    function resetZoom() {
+        let scaler = document.getElementById('pageScaler');
+        if (scaler) scaler.style.transform = 'none';
+        currentScale = 1.0;
+    }
+    function zoomFitHeight() {
+        let topbar = document.querySelector('.pc-topbar');
+        let topH = topbar ? topbar.offsetHeight : 50;
+        let availH = window.innerHeight - topH - 35;
+        let s = availH / 1140;
+        setZoom(s);
+    }
+    function zoomFitWidth() {
+        let area = document.getElementById('workspaceArea');
+        let availW = (area ? area.clientWidth : window.innerWidth) - 40;
+        let s = availW / 820;
+        setZoom(s);
+    }
+
+    // --- 4. BOX CREATION ---
+    function createBoxes(id, n, prefix) {
+        let c = document.getElementById(id);
+        for(let i=1; i<=n; i++) {
+            let d = document.createElement('div'); 
+            d.className = 'num-box'; 
+            d.innerHTML = `<input id="${prefix}_${i}" maxlength="1" data-box-prefix="${prefix}" data-box-index="${i}">`; 
+            c.appendChild(d);
+        }
+    }
+
+    // --- 5. GENERATE 26 ROWS (6 CLASS COLUMNS: g0..g5) ---
+    for (let i = 1; i <= rowCount; i++) {
+        let tr = document.createElement('tr');
+        let classCols = '';
+        for (let g = 0; g < classCount; g++) {
+            classCols += `<td><input type="number" id="r${i}_g${g}_cp" class="val-in" data-row="${i}" data-col="${g}" data-type="cp" oninput="calc(${i})"></td><td><input type="number" id="r${i}_g${g}_mt" class="val-in" data-row="${i}" data-col="${g}" data-type="mt" oninput="calc(${i})"></td>`;
+        }
+        tr.innerHTML = `<td>${i}</td><td><div class="date-cell"><input type="text" id="date_disp_${i}" class="date-text" placeholder="DD/MM/YYYY" readonly><input type="date" id="date_raw_${i}" class="date-picker" onchange="syncDate(${i})"></div></td>` +
+            classCols +
+            `<td class="col-total"><input id="r${i}_tot_cp" class="readonly" readonly></td><td class="col-total"><input id="r${i}_tot_mt" class="readonly" readonly></td>` +
+            `<td><input id="r${i}_rice" class="readonly" tabindex="-1"></td><td><input id="r${i}_cost" class="readonly" tabindex="-1"></td>` +
+            `<td><input type="text" id="menu_${i}" data-row="${i}" data-col="menu"></td>`;
+        tbody.appendChild(tr);
+    }
+
+    function syncDate(i) {
+        let rawVal = document.getElementById(`date_raw_${i}`).value;
+        if (rawVal) {
+            let parts = rawVal.split('-');
+            document.getElementById(`date_disp_${i}`).value = `${parts[2]}/${parts[1]}/${parts[0]}`;
+        } else { document.getElementById(`date_disp_${i}`).value = ""; }
+        saveData();
+    }
+
+    function recalculateAll() { saveData(); for(let i=1; i<=rowCount; i++) calc(i, false); updateGrandTotals(); }
+
+    function getClassRates(g) {
+        if (advRatesEnabled) {
+            return {
+                rice: parseFloat(document.getElementById(`adv_rice_${g}`).value) || 0,
+                cost: parseFloat(document.getElementById(`adv_cost_${g}`).value) || 0
+            };
+        }
+        return {
+            rice: parseFloat(document.getElementById('riceRate').value) || 0,
+            cost: parseFloat(document.getElementById('costRate').value) || 0
+        };
+    }
+
+    function calc(rowIdx, shouldSave = true) {
+        let rowCP = 0, rowMT = 0, rowRiceG = 0, rowCostRs = 0;
+        for(let g=0; g<classCount; g++) {
+            let cpInput = document.getElementById(`r${rowIdx}_g${g}_cp`), mtInput = document.getElementById(`r${rowIdx}_g${g}_mt`);
+            let cpVal = parseFloat(cpInput.value) || 0, mtVal = parseFloat(mtInput.value) || 0;
+            if(mtVal > cpVal) mtInput.classList.add('error-bg'); else mtInput.classList.remove('error-bg');
+            rowCP += cpVal; rowMT += mtVal;
+            let rates = getClassRates(g);
+            rowRiceG += mtVal * rates.rice;
+            rowCostRs += mtVal * rates.cost;
+        }
+        document.getElementById(`r${rowIdx}_tot_cp`).value = rowCP || ''; document.getElementById(`r${rowIdx}_tot_mt`).value = rowMT || '';
+        let riceKg = rowRiceG / 1000;
+        let costRs = rowCostRs;
+        document.getElementById(`r${rowIdx}_rice`).value = riceKg > 0 ? riceKg.toFixed(3) : ''; 
+        document.getElementById(`r${rowIdx}_cost`).value = costRs > 0 ? costRs.toFixed(2) : '';
+        updateGrandTotals(); if(shouldSave) saveData();
+    }
+
+    function updateGrandTotals() {
+        let colSumsCP = [0,0,0,0,0,0], colSumsMT = [0,0,0,0,0,0], grandTotCP = 0, grandTotMT = 0, grandRice = 0, grandCost = 0;
+        for(let i=1; i<=rowCount; i++) {
+            for(let g=0; g<classCount; g++) {
+                let cp = parseFloat(document.getElementById(`r${i}_g${g}_cp`).value) || 0, mt = parseFloat(document.getElementById(`r${i}_g${g}_mt`).value) || 0;
+                colSumsCP[g] += cp; colSumsMT[g] += mt;
+            }
+            grandRice += parseFloat(document.getElementById(`r${i}_rice`).value) || 0; grandCost += parseFloat(document.getElementById(`r${i}_cost`).value) || 0;
+        }
+        for(let g=0; g<classCount; g++) {
+            document.getElementById(`col_${g}_cp`).value = colSumsCP[g] || ''; document.getElementById(`col_${g}_mt`).value = colSumsMT[g] || '';
+            grandTotCP += colSumsCP[g]; grandTotMT += colSumsMT[g];
+        }
+        document.getElementById('grand_cp_total').value = grandTotCP || ''; document.getElementById('grand_mt_total').value = grandTotMT || '';
+        document.getElementById('grand_rice').value = grandRice > 0 ? grandRice.toFixed(3) : ''; document.getElementById('grand_cost').value = grandCost > 0 ? grandCost.toFixed(2) : '';
+        document.getElementById('summ_bv_cp').value = colSumsCP[0] || ''; document.getElementById('summ_bv_mt').value = colSumsMT[0] || '';
+        document.getElementById('summ_p_cp').value = (colSumsCP[1]+colSumsCP[2]+colSumsCP[3]+colSumsCP[4]) || ''; document.getElementById('summ_p_mt').value = (colSumsMT[1]+colSumsMT[2]+colSumsMT[3]+colSumsMT[4]) || '';
+        document.getElementById('summ_v_cp').value = colSumsCP[5] || ''; document.getElementById('summ_v_mt').value = colSumsMT[5] || '';
+        document.getElementById('summ_all_cp').value = grandTotCP || ''; document.getElementById('summ_all_mt').value = grandTotMT || '';
+    }
+
+    function saveData() {
+        let data = {}; document.querySelectorAll('input').forEach(i => { if(i.id) data[i.id] = i.value; });
+        data['adv_enabled'] = advRatesEnabled ? '1' : '0';
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadData() {
+        let d = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if(d) { 
+            advRatesEnabled = (d['adv_enabled'] === '1');
+            for(let k in d) if(document.getElementById(k)) document.getElementById(k).value = d[k]; 
+            for(let i=1; i<=rowCount; i++) calc(i, false); 
+            updateGrandTotals(); 
+        }
+        syncRatesToPC();
+        updateAdvancedUI();
+    }
+
+    function clearData() { 
+        if(confirm("Clear 5+PP Form C Data?")) { 
+            localStorage.removeItem(STORAGE_KEY); 
+            location.reload(); 
+        } 
+    }
+
+    // --- 6. PC PRODUCTIVITY: AUTO-ADVANCE & PASTE ON DIGIT BOXES ---
+    function setupBoxEnhancements() {
+        document.querySelectorAll('input[data-box-prefix]').forEach(input => {
+            input.addEventListener('input', function() {
+                let prefix = this.dataset.boxPrefix;
+                let idx = parseInt(this.dataset.boxIndex);
+                if(this.value.length >= 1) {
+                    this.value = this.value.slice(0, 1);
+                    let next = document.getElementById(`${prefix}_${idx + 1}`);
+                    if(next) next.focus();
+                }
+            });
+
+            input.addEventListener('keydown', function(e) {
+                let prefix = this.dataset.boxPrefix;
+                let idx = parseInt(this.dataset.boxIndex);
+                if(e.key === 'Backspace' && !this.value) {
+                    let prev = document.getElementById(`${prefix}_${idx - 1}`);
+                    if(prev) { prev.focus(); prev.value = ''; }
+                } else if(e.key === 'ArrowLeft') {
+                    let prev = document.getElementById(`${prefix}_${idx - 1}`);
+                    if(prev) prev.focus();
+                } else if(e.key === 'ArrowRight') {
+                    let next = document.getElementById(`${prefix}_${idx + 1}`);
+                    if(next) next.focus();
+                }
+            });
+
+            input.addEventListener('paste', function(e) {
+                e.preventDefault();
+                let paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+                if(!paste) return;
+                let prefix = this.dataset.boxPrefix;
+                let startIdx = parseInt(this.dataset.boxIndex);
+                for(let i = 0; i < paste.length; i++) {
+                    let target = document.getElementById(`${prefix}_${startIdx + i}`);
+                    if(target) { target.value = paste[i]; target.focus(); }
+                }
+                saveData();
+            });
+        });
+    }
+
+    // --- 7. PC PRODUCTIVITY: EXCEL-LIKE KEYBOARD NAVIGATION ---
+    function setupTableKeyboardNav() {
+        tbody.addEventListener('keydown', function(e) {
+            let el = e.target;
+            if(!el || !el.dataset.row) return;
+
+            let row = parseInt(el.dataset.row);
+            let col = el.dataset.col;
+            let type = el.dataset.type;
+
+            if((e.key === 'Enter' && !e.shiftKey) || e.key === 'ArrowDown') {
+                e.preventDefault();
+                let nextRow = row + 1;
+                if(nextRow <= rowCount) {
+                    let target = document.querySelector(`input[data-row="${nextRow}"][data-col="${col}"][data-type="${type}"]`) ||
+                                 document.querySelector(`input[data-row="${nextRow}"][data-col="${col}"]`);
+                    if(target) target.focus();
+                }
+            } 
+            else if((e.key === 'Enter' && e.shiftKey) || e.key === 'ArrowUp') {
+                e.preventDefault();
+                let prevRow = row - 1;
+                if(prevRow >= 1) {
+                    let target = document.querySelector(`input[data-row="${prevRow}"][data-col="${col}"][data-type="${type}"]`) ||
+                                 document.querySelector(`input[data-row="${prevRow}"][data-col="${col}"]`);
+                    if(target) target.focus();
+                }
+            }
+        });
+    }
+
+    // --- 8. PC PRODUCTIVITY: AUTO-FILL DATES (SKIPPING SUNDAYS) ---
+    function autoFillDatesPrompt() {
+        let m = document.getElementById('c_month').value.trim();
+        let y = document.getElementById('c_year').value.trim();
+        
+        let monthNames = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+        let monthIdx = -1;
+        if(m) {
+            monthIdx = monthNames.indexOf(m.toUpperCase());
+            if(monthIdx === -1) {
+                monthIdx = monthNames.findIndex(mn => mn.startsWith(m.toUpperCase().slice(0,3)));
+            }
+        }
+        
+        let yearNum = parseInt(y) || new Date().getFullYear();
+        if(monthIdx === -1) {
+            let userMonth = prompt("Enter Month (e.g. FEBRUARY or 2 for Feb):", "FEBRUARY");
+            if(!userMonth) return;
+            if(!isNaN(userMonth)) monthIdx = parseInt(userMonth) - 1;
+            else {
+                monthIdx = monthNames.indexOf(userMonth.toUpperCase());
+                if(monthIdx === -1) monthIdx = monthNames.findIndex(mn => mn.startsWith(userMonth.toUpperCase().slice(0,3)));
+            }
+        }
+        if(monthIdx < 0 || monthIdx > 11) {
+            alert("❌ Invalid Month. Please enter a valid month.");
+            return;
+        }
+
+        document.getElementById('c_month').value = monthNames[monthIdx];
+        document.getElementById('c_year').value = yearNum;
+
+        let curDate = new Date(yearNum, monthIdx, 1);
+        let filledCount = 0;
+
+        for(let r = 1; r <= rowCount; r++) {
+            while(curDate.getMonth() === monthIdx && curDate.getDay() === 0) {
+                curDate.setDate(curDate.getDate() + 1);
+            }
+
+            if(curDate.getMonth() === monthIdx) {
+                let d = String(curDate.getDate()).padStart(2, '0');
+                let mo = String(curDate.getMonth() + 1).padStart(2, '0');
+                let yr = curDate.getFullYear();
+
+                document.getElementById(`date_disp_${r}`).value = `${d}/${mo}/${yr}`;
+                document.getElementById(`date_raw_${r}`).value = `${yr}-${mo}-${d}`;
+                curDate.setDate(curDate.getDate() + 1);
+                filledCount++;
+            } else {
+                document.getElementById(`date_disp_${r}`).value = "";
+                document.getElementById(`date_raw_${r}`).value = "";
+            }
+        }
+
+        saveData();
+        alert(`✅ Auto-Filled ${filledCount} school dates (skipped all Sundays) for ${monthNames[monthIdx]} ${yearNum}.`);
+    }
+
+    // --- 9. PC PRODUCTIVITY: QUICK FILL ATTENDANCE (WITH CLASS V) ---
+    function quickFillAttendanceModal() {
+        let cp1 = prompt("Bal Vatika - Present (CP):", "10");
+        if(cp1 === null) return;
+        let mt1 = prompt("Bal Vatika - Meal Takers (MT):", cp1);
+        if(mt1 === null) return;
+
+        let cpP = prompt("Classes I-IV - Average Present (CP) per class:", "15");
+        if(cpP === null) return;
+        let mtP = prompt("Classes I-IV - Average Meal Takers (MT) per class:", cpP);
+        if(mtP === null) return;
+
+        let cpV = prompt("Class V - Present (CP):", "15");
+        if(cpV === null) return;
+        let mtV = prompt("Class V - Meal Takers (MT):", cpV);
+        if(mtV === null) return;
+
+        let applied = 0;
+        for(let r = 1; r <= rowCount; r++) {
+            if(document.getElementById(`date_disp_${r}`).value.trim() !== '') {
+                document.getElementById(`r${r}_g0_cp`).value = cp1;
+                document.getElementById(`r${r}_g0_mt`).value = mt1;
+                for(let g = 1; g <= 4; g++) {
+                    document.getElementById(`r${r}_g${g}_cp`).value = cpP;
+                    document.getElementById(`r${r}_g${g}_mt`).value = mtP;
+                }
+                document.getElementById(`r${r}_g5_cp`).value = cpV;
+                document.getElementById(`r${r}_g5_mt`).value = mtV;
+                calc(r, false);
+                applied++;
+            }
+        }
+        updateGrandTotals();
+        saveData();
+        alert(`✅ Filled attendance for ${applied} serving days (including Class V)! You can now adjust individual dates if needed.`);
+    }
+
+    // --- 10. PC PRODUCTIVITY: SYNC TO 5+PP FORM M & SCHOOL DATA ---
+    function syncToAllForms() {
+        saveData();
+
+        let cookDays = 0;
+        let grandMT = parseFloat(document.getElementById('grand_mt_total').value) || 0;
+        let grandRice = parseFloat(document.getElementById('grand_rice').value) || 0;
+        let grandCost = parseFloat(document.getElementById('grand_cost').value) || 0;
+        let bvMT = parseFloat(document.getElementById('summ_bv_mt').value) || 0;
+        let pMT = parseFloat(document.getElementById('summ_p_mt').value) || 0;
+        let vMT = parseFloat(document.getElementById('summ_v_mt').value) || 0;
+
+        for(let i=1; i<=rowCount; i++) {
+            let mt = parseFloat(document.getElementById(`r${i}_tot_mt`).value) || 0;
+            let cp = parseFloat(document.getElementById(`r${i}_tot_cp`).value) || 0;
+            if(mt > 0 || cp > 0) cookDays++;
+        }
+
+        let bvRate = getClassRates(0);
+        let bvRiceVal = (bvMT * bvRate.rice) / 1000;
+        let bvCostVal = (bvMT * bvRate.cost);
+
+        let pRiceVal = 0, pCostVal = 0;
+        for(let g=1; g<=4; g++) {
+            let colMT = parseFloat(document.getElementById(`col_${g}_mt`).value) || 0;
+            let r = getClassRates(g);
+            pRiceVal += (colMT * r.rice) / 1000;
+            pCostVal += (colMT * r.cost);
+        }
+
+        let vRate = getClassRates(5);
+        let vRiceVal = (vMT * vRate.rice) / 1000;
+        let vCostVal = (vMT * vRate.cost);
+
+        let bvRice = bvRiceVal.toFixed(2);
+        let pRice = pRiceVal.toFixed(2);
+        let vRice = vRiceVal.toFixed(2);
+        let bvCost = bvCostVal.toFixed(2);
+        let pCost = pCostVal.toFixed(2);
+        let vCost = vCostVal.toFixed(2);
+
+        // 5+PP Form M Injection
+        let mData = JSON.parse(localStorage.getItem(FORM_M_KEY)) || {};
+        mData['u_cook_days'] = cookDays || '';
+        mData['u_mdm_takers'] = grandMT || '';
+        mData['rice_bv_util'] = bvRice;
+        mData['rice_iv_util'] = pRice;
+        mData['rice_v_util'] = vRice;
+        mData['cost_bv_util'] = bvCost;
+        mData['cost_iv_util'] = pCost;
+        mData['cost_v_util'] = vCost;
+        localStorage.setItem(FORM_M_KEY, JSON.stringify(mData));
+
+        // 5+PP School Data Injection
+        let sData = JSON.parse(localStorage.getItem(SCHOOL_KEY)) || {};
+        sData['s_days_served'] = cookDays || '';
+        sData['s_meals_bv'] = bvMT || '';
+        sData['s_meals_iv'] = pMT || '';
+        sData['s_meals_v'] = vMT || '';
+        sData['ri_bv_ex'] = bvRice;
+        sData['ri_iv_ex'] = pRice;
+        sData['ri_v_ex'] = vRice;
+        sData['cc_bv_ex'] = bvCost;
+        sData['cc_iv_ex'] = pCost;
+        sData['cc_v_ex'] = vCost;
+        localStorage.setItem(SCHOOL_KEY, JSON.stringify(sData));
+
+        alert(`✅ Synced with 5+PP Form M & School Data!\n\n• Days Served: ${cookDays}\n• Total Meal Takers: ${grandMT}\n• Bal Vatika Meals: ${bvMT}\n• Class I–IV Meals: ${pMT}\n• Class V Meals: ${vMT}\n• Rice Utilized: ${grandRice} kg\n• Cooking Cost: ₹${grandCost}\n\nAll figures transferred successfully.`);
+    }
+
+    // --- 11. ADVANCED PER-CLASS RATES MODAL (PC & MOBILE) ---
+    function updateAdvancedUI() {
+        let btn = document.getElementById('advRateBtn');
+        let mobileBtn = document.getElementById('mobileAdvRateBtn');
+        let riceGroup = document.getElementById('pcRiceGroup');
+        let costGroup = document.getElementById('pcCostGroup');
+        let pcRice = document.getElementById('pcRiceRate');
+        let pcCost = document.getElementById('pcCostRate');
+        let mobRice = document.getElementById('riceRate');
+        let mobCost = document.getElementById('costRate');
+        let banner = document.getElementById('advStatusBanner');
+        let statusText = document.getElementById('advStatusText');
+        let statusHint = document.getElementById('advStatusHint');
+        let disableBtn = document.getElementById('advDisableBtn');
+
+        if (advRatesEnabled) {
+            if (btn) { btn.classList.add('btn-adv-active'); btn.innerText = '⚙️ Advanced (ON)'; }
+            if (mobileBtn) { mobileBtn.classList.add('btn-adv-active'); mobileBtn.innerText = '⚙️ Adv (ON)'; }
+            if (riceGroup) riceGroup.classList.add('disabled-rate');
+            if (costGroup) costGroup.classList.add('disabled-rate');
+            if (pcRice) pcRice.disabled = true;
+            if (pcCost) pcCost.disabled = true;
+            if (mobRice) mobRice.disabled = true;
+            if (mobCost) mobCost.disabled = true;
+            if (banner) banner.classList.add('active');
+            if (statusText) statusText.innerText = 'Mode: Per-Class Rates ACTIVE';
+            if (statusHint) statusHint.innerText = 'Each class uses its own Rice & Cost';
+            if (disableBtn) disableBtn.style.display = 'inline-block';
+        } else {
+            if (btn) { btn.classList.remove('btn-adv-active'); btn.innerText = '⚙️ Advanced'; }
+            if (mobileBtn) { mobileBtn.classList.remove('btn-adv-active'); mobileBtn.innerText = '⚙️ Adv'; }
+            if (riceGroup) riceGroup.classList.remove('disabled-rate');
+            if (costGroup) costGroup.classList.remove('disabled-rate');
+            if (pcRice) pcRice.disabled = false;
+            if (pcCost) pcCost.disabled = false;
+            if (mobRice) mobRice.disabled = false;
+            if (mobCost) mobCost.disabled = false;
+            if (banner) banner.classList.remove('active');
+            if (statusText) statusText.innerText = 'Mode: Universal Rate (Standard)';
+            if (statusHint) statusHint.innerText = 'Apply below to enable per-class rates';
+            if (disableBtn) disableBtn.style.display = 'none';
+        }
+    }
+
+    function openAdvancedRatesModal() {
+        updateAdvancedUI();
+        document.getElementById('advRatesModal').classList.add('open');
+    }
+
+    function closeAdvancedRatesModal() {
+        document.getElementById('advRatesModal').classList.remove('open');
+    }
+
+    function fillAdvancedFromUniversal() {
+        let r = document.getElementById('riceRate').value || 100;
+        let c = document.getElementById('costRate').value || 5.45;
+        for (let g = 0; g < classCount; g++) {
+            document.getElementById(`adv_rice_${g}`).value = r;
+            document.getElementById(`adv_cost_${g}`).value = c;
+        }
+    }
+
+    function applyPreset5PP() {
+        // Bal Vatika & Class I-IV (Primary rate)
+        for (let g = 0; g <= 4; g++) {
+            document.getElementById(`adv_rice_${g}`).value = 100;
+            document.getElementById(`adv_cost_${g}`).value = 5.45;
+        }
+        // Class V (Upper Primary entitlement)
+        document.getElementById('adv_rice_5').value = 150;
+        document.getElementById('adv_cost_5').value = 8.17;
+    }
+
+    function applyAdvancedRates() {
+        advRatesEnabled = true;
+        updateAdvancedUI();
+        recalculateAll();
+        closeAdvancedRatesModal();
+    }
+
+    function disableAdvancedRates() {
+        advRatesEnabled = false;
+        updateAdvancedUI();
+        recalculateAll();
+        closeAdvancedRatesModal();
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            let modal = document.getElementById('advRatesModal');
+            if (modal && modal.classList.contains('open')) closeAdvancedRatesModal();
+        }
+    });
+</script>
+</body>
+</html>

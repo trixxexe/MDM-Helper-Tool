@@ -354,6 +354,86 @@
         }
         .status-chip.saved { background: #e3f9e5; color: #1b7a2d; }
 
+        /* --- 5+PP MODE TOGGLE SWITCH (MOBILE & PC) --- */
+        .mode-5pp-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.45);
+            padding: 14px 18px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+            text-align: left;
+            transition: all 0.25s;
+        }
+        .mode-5pp-card.active {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: rgba(16, 185, 129, 0.65);
+        }
+        .pc-5pp-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            border-radius: 16px;
+            padding: 15px 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            transition: all 0.25s;
+        }
+        .pc-5pp-banner.active {
+            background: rgba(16, 185, 129, 0.14);
+            border-color: #10b981;
+        }
+        .tag-5pp {
+            display: none;
+            background: #10b981;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 20px;
+            margin-left: 6px;
+            vertical-align: middle;
+            letter-spacing: 0.3px;
+        }
+        body.mode-5pp-on .tag-5pp { display: inline-block; }
+
+        .switch-5pp {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+        .switch-5pp input { opacity: 0; width: 0; height: 0; }
+        .slider-5pp {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: rgba(0,0,0,0.22);
+            transition: 0.25s;
+            border-radius: 34px;
+        }
+        .slider-5pp:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.25s;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .switch-5pp input:checked + .slider-5pp { background-color: #10b981; }
+        .switch-5pp input:checked + .slider-5pp:before { transform: translateX(22px); }
+
         @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
@@ -411,10 +491,21 @@
             </div>
         </div>
 
+        <div class="mode-5pp-card" id="mob5ppCard">
+            <div>
+                <div style="font-weight:800; font-size:14px; color:#222;">🏫 5+PP Mode <span class="tag-5pp">ON</span></div>
+                <div style="font-size:11px; color:#555; margin-top:2px;">For Primary Schools with Class V (PP + I–V)</div>
+            </div>
+            <label class="switch-5pp" title="Toggle 5+PP Mode">
+                <input type="checkbox" id="mob5ppToggle" onchange="toggle5ppMode(this.checked)">
+                <span class="slider-5pp"></span>
+            </label>
+        </div>
+
         <div class="menu">
-            <a href="form_c.html" class="glass-btn"><span>📄 Form C (Monthly Coverage)</span><span class="arrow">→</span></a>
-            <a href="form_m.html" class="glass-btn"><span>📝 Form M (Utilization)</span><span class="arrow">→</span></a>
-            <a href="school_data.html" class="glass-btn"><span>🏫 School Monthly Data</span><span class="arrow">→</span></a>
+            <a href="form_c.html" id="mob_link_c" class="glass-btn"><span>📄 Form C (Monthly Coverage)<span class="tag-5pp">5+PP</span></span><span class="arrow">→</span></a>
+            <a href="form_m.html" id="mob_link_m" class="glass-btn"><span>📝 Form M (Utilization)<span class="tag-5pp">5+PP</span></span><span class="arrow">→</span></a>
+            <a href="school_data.html" id="mob_link_s" class="glass-btn"><span>🏫 School Monthly Data<span class="tag-5pp">5+PP</span></span><span class="arrow">→</span></a>
         </div>
 
         <div class="glass-card about-card">
@@ -537,19 +628,36 @@
 
             <!-- RIGHT COLUMN: FORMS & WORKSPACE -->
             <div>
+                <!-- 5+PP MODE TOGGLE BANNER -->
+                <div class="pc-5pp-banner" id="pc5ppBanner">
+                    <div>
+                        <div style="font-weight:800; font-size:15px; color:#111; display:flex; align-items:center; gap:8px;">
+                            <span>🏫 5+PP Primary School Mode (Bal Vatika + Class I–V)</span>
+                            <span class="status-chip" id="pc5ppStatusChip">OFF (Standard)</span>
+                        </div>
+                        <div style="font-size:12px; color:#555; margin-top:3px;">
+                            Turn this on for primary schools that have Class V alongside Bal Vatika &amp; Classes I–IV. Redirects all forms to dedicated 5+PP sheets with Class V columns &amp; calculations.
+                        </div>
+                    </div>
+                    <label class="switch-5pp" title="Enable 5+PP Mode">
+                        <input type="checkbox" id="pc5ppToggle" onchange="toggle5ppMode(this.checked)">
+                        <span class="slider-5pp"></span>
+                    </label>
+                </div>
+
                 <!-- 3 MAIN FORM CARDS -->
                 <div class="pc-form-cards">
                     
                     <!-- FORM C -->
                     <div class="pc-form-item">
                         <div>
-                            <div class="pc-form-badge">FORM - C</div>
+                            <div class="pc-form-badge">FORM - C <span class="tag-5pp" style="background:rgba(255,255,255,0.25);">5+PP</span></div>
                             <div class="pc-form-title">Monthly Coverage</div>
-                            <div class="pc-form-desc">
+                            <div class="pc-form-desc" id="pc_desc_c">
                                 26-day daily meal attendance (Bal Vatika &amp; Class I-VIII), auto-date generator, automatic Rice (kg) and Cost (Rs) calculations. Strict A4 format.
                             </div>
                         </div>
-                        <a href="form_c.html" class="pc-form-launch">
+                        <a href="form_c.html" id="pc_link_c" class="pc-form-launch">
                             <span>Open Form C</span>
                             <span>&rarr;</span>
                         </a>
@@ -558,13 +666,13 @@
                     <!-- FORM M -->
                     <div class="pc-form-item">
                         <div>
-                            <div class="pc-form-badge" style="background:#28a745;">FORM - M</div>
+                            <div class="pc-form-badge" style="background:#28a745;">FORM - M <span class="tag-5pp" style="background:rgba(255,255,255,0.25);">5+PP</span></div>
                             <div class="pc-form-title">Monthly Utilization</div>
-                            <div class="pc-form-desc">
+                            <div class="pc-form-desc" id="pc_desc_m">
                                 Food grain closing balances, cooking cost balances, SHG expenditure breakdown (Veg, Pulse, Oil, Spice, Fuel) and honorarium.
                             </div>
                         </div>
-                        <a href="form_m.html" class="pc-form-launch" style="background:#28a745;">
+                        <a href="form_m.html" id="pc_link_m" class="pc-form-launch" style="background:#28a745;">
                             <span>Open Form M</span>
                             <span>&rarr;</span>
                         </a>
@@ -573,13 +681,13 @@
                     <!-- SCHOOL DATA -->
                     <div class="pc-form-item">
                         <div>
-                            <div class="pc-form-badge" style="background:#6f42c1;">SCHOOL DATA</div>
+                            <div class="pc-form-badge" style="background:#6f42c1;">SCHOOL DATA <span class="tag-5pp" style="background:rgba(255,255,255,0.25);">5+PP</span></div>
                             <div class="pc-form-title">School Monthly Data</div>
-                            <div class="pc-form-desc">
+                            <div class="pc-form-desc" id="pc_desc_s">
                                 School days, meals served (BV &amp; I-V), cooking cost and rice reconciliation, inspection details and untoward incident monitoring.
                             </div>
                         </div>
-                        <a href="school_data.html" class="pc-form-launch" style="background:#6f42c1;">
+                        <a href="school_data.html" id="pc_link_s" class="pc-form-launch" style="background:#6f42c1;">
                             <span>Open School Data</span>
                             <span>&rarr;</span>
                         </a>
@@ -652,6 +760,64 @@
         updateFormStatusChips();
     }
 
+    // --- 1b. 5+PP MODE MANAGEMENT (BAL VATIKA + CLASS I TO V) ---
+    function is5ppMode() {
+        return localStorage.getItem('mdm_5pp_mode') === '1';
+    }
+
+    function toggle5ppMode(enabled) {
+        localStorage.setItem('mdm_5pp_mode', enabled ? '1' : '0');
+        apply5ppMode(enabled);
+    }
+
+    function apply5ppMode(enabled) {
+        document.body.classList.toggle('mode-5pp-on', enabled);
+
+        let mobToggle = document.getElementById('mob5ppToggle');
+        let pcToggle = document.getElementById('pc5ppToggle');
+        let mobCard = document.getElementById('mob5ppCard');
+        let pcBanner = document.getElementById('pc5ppBanner');
+        let pcChip = document.getElementById('pc5ppStatusChip');
+
+        if (mobToggle) mobToggle.checked = enabled;
+        if (pcToggle) pcToggle.checked = enabled;
+        if (mobCard) mobCard.classList.toggle('active', enabled);
+        if (pcBanner) pcBanner.classList.toggle('active', enabled);
+        if (pcChip) {
+            pcChip.innerText = enabled ? 'ACTIVE (5+PP)' : 'OFF (Standard)';
+            pcChip.className = 'status-chip ' + (enabled ? 'saved' : '');
+        }
+
+        let targetC = enabled ? '5ppform_c.html' : 'form_c.html';
+        let targetM = enabled ? '5ppform_m.html' : 'form_m.html';
+        let targetS = enabled ? '5ppschool_data.html' : 'school_data.html';
+
+        ['mob_link_c', 'pc_link_c'].forEach(id => { let el = document.getElementById(id); if (el) el.href = targetC; });
+        ['mob_link_m', 'pc_link_m'].forEach(id => { let el = document.getElementById(id); if (el) el.href = targetM; });
+        ['mob_link_s', 'pc_link_s'].forEach(id => { let el = document.getElementById(id); if (el) el.href = targetS; });
+
+        let descC = document.getElementById('pc_desc_c');
+        let descM = document.getElementById('pc_desc_m');
+        let descS = document.getElementById('pc_desc_s');
+        if (descC) {
+            descC.innerText = enabled
+                ? '26-day daily meal attendance with dedicated Bal Vatika, Class I–IV & extra Class V column, Rice (kg) & Cost (Rs) totals. Strict A4 format.'
+                : '26-day daily meal attendance (Bal Vatika & Class I-VIII), auto-date generator, automatic Rice (kg) and Cost (Rs) calculations. Strict A4 format.';
+        }
+        if (descM) {
+            descM.innerText = enabled
+                ? 'Food grain & cooking cost utilization with separate Bal Vatika, Class I–IV, and Class V rows, plus SHG expenditure & honorarium.'
+                : 'Food grain closing balances, cooking cost balances, SHG expenditure breakdown (Veg, Pulse, Oil, Spice, Fuel) and honorarium.';
+        }
+        if (descS) {
+            descS.innerText = enabled
+                ? 'School days, meals served (BV, I–IV & Class V), cooking cost & rice reconciliation, inspection details and monitoring.'
+                : 'School days, meals served (BV & I-V), cooking cost and rice reconciliation, inspection details and untoward incident monitoring.';
+        }
+
+        updateFormStatusChips();
+    }
+
     // --- 2. TOGGLE CONFIG PANEL (MOBILE) ---
     function toggleConfig() {
         document.getElementById('configBox').classList.toggle('open');
@@ -667,8 +833,9 @@
         let pcViews = document.getElementById('pc-view-count');
         if (pcViews) pcViews.innerText = views;
 
-        // Apply Mode
+        // Apply Modes
         applyMode(getActiveMode());
+        apply5ppMode(is5ppMode());
 
         // Load Config Inputs
         loadConfigInputs();
@@ -735,37 +902,44 @@
     function commitGlobalConfig(cfg) {
         localStorage.setItem('mdm_global_config', JSON.stringify(cfg));
 
-        // --- INJECT INTO FORM C ---
-        let cData = JSON.parse(localStorage.getItem('mdm_form_c_final')) || {};
-        cData['c_month'] = cfg.month; cData['c_year'] = cfg.year;
-        cData['c_school'] = cfg.school; cData['c_dist'] = cfg.dist;
-        cData['c_block'] = cfg.block; cData['c_gp'] = cfg.gp;
-        if(cfg.dise) { for(let i=0; i<cfg.dise.length; i++) cData['dise_'+(i+1)] = cfg.dise[i]; }
-        localStorage.setItem('mdm_form_c_final', JSON.stringify(cData));
+        // --- INJECT INTO FORM C (Standard & 5+PP) ---
+        ['mdm_form_c_final', 'mdm_5pp_form_c_final'].forEach(key => {
+            let cData = JSON.parse(localStorage.getItem(key)) || {};
+            cData['c_month'] = cfg.month; cData['c_year'] = cfg.year;
+            cData['c_school'] = cfg.school; cData['c_dist'] = cfg.dist;
+            cData['c_block'] = cfg.block; cData['c_gp'] = cfg.gp;
+            if(cfg.dise) { for(let i=0; i<cfg.dise.length; i++) cData['dise_'+(i+1)] = cfg.dise[i]; }
+            localStorage.setItem(key, JSON.stringify(cData));
+        });
 
-        // --- INJECT INTO FORM M ---
-        let mData = JSON.parse(localStorage.getItem('mdm_form_m_final')) || {};
-        mData['u_month'] = cfg.month; mData['u_year'] = cfg.year;
-        mData['u_school'] = cfg.school; mData['u_dist'] = cfg.dist;
-        mData['u_block'] = cfg.block; mData['u_gp'] = cfg.gp;
-        if(cfg.dise) { for(let i=0; i<cfg.dise.length; i++) mData['dise_'+(i+1)] = cfg.dise[i]; }
-        localStorage.setItem('mdm_form_m_final', JSON.stringify(mData));
+        // --- INJECT INTO FORM M (Standard & 5+PP) ---
+        ['mdm_form_m_final', 'mdm_5pp_form_m_final'].forEach(key => {
+            let mData = JSON.parse(localStorage.getItem(key)) || {};
+            mData['u_month'] = cfg.month; mData['u_year'] = cfg.year;
+            mData['u_school'] = cfg.school; mData['u_dist'] = cfg.dist;
+            mData['u_block'] = cfg.block; mData['u_gp'] = cfg.gp;
+            if(cfg.dise) { for(let i=0; i<cfg.dise.length; i++) mData['dise_'+(i+1)] = cfg.dise[i]; }
+            localStorage.setItem(key, JSON.stringify(mData));
+        });
 
-        // --- INJECT INTO SCHOOL DATA ---
-        let sData = JSON.parse(localStorage.getItem('school_monthly_data')) || {};
-        sData['s_month'] = (cfg.month && cfg.year) ? (cfg.month + " " + cfg.year) : (cfg.month || cfg.year || '');
-        sData['s_name'] = cfg.school; sData['s_code'] = cfg.dise;
-        sData['s_gp'] = cfg.gp; sData['s_sansad'] = cfg.block; 
-        localStorage.setItem('school_monthly_data', JSON.stringify(sData));
+        // --- INJECT INTO SCHOOL DATA (Standard & 5+PP) ---
+        ['school_monthly_data', 'mdm_5pp_school_data'].forEach(key => {
+            let sData = JSON.parse(localStorage.getItem(key)) || {};
+            sData['s_month'] = (cfg.month && cfg.year) ? (cfg.month + " " + cfg.year) : (cfg.month || cfg.year || '');
+            sData['s_name'] = cfg.school; sData['s_code'] = cfg.dise;
+            sData['s_gp'] = cfg.gp; sData['s_sansad'] = cfg.block; 
+            localStorage.setItem(key, JSON.stringify(sData));
+        });
 
         syncInputsBetweenViews();
         updateFormStatusChips();
     }
 
     function updateFormStatusChips() {
-        let c = localStorage.getItem('mdm_form_c_final');
-        let m = localStorage.getItem('mdm_form_m_final');
-        let s = localStorage.getItem('school_monthly_data');
+        let use5pp = is5ppMode();
+        let c = localStorage.getItem(use5pp ? 'mdm_5pp_form_c_final' : 'mdm_form_c_final');
+        let m = localStorage.getItem(use5pp ? 'mdm_5pp_form_m_final' : 'mdm_form_m_final');
+        let s = localStorage.getItem(use5pp ? 'mdm_5pp_school_data' : 'school_monthly_data');
 
         let stC = document.getElementById('st_c');
         let stM = document.getElementById('st_m');
@@ -787,9 +961,14 @@
 
     // --- 6. ONE-CLICK SYNC FROM FORM C TO FORM M & SCHOOL DATA ---
     function syncFormCToAll() {
-        let cData = JSON.parse(localStorage.getItem('mdm_form_c_final'));
+        let use5pp = is5ppMode();
+        let cKey = use5pp ? 'mdm_5pp_form_c_final' : 'mdm_form_c_final';
+        let mKey = use5pp ? 'mdm_5pp_form_m_final' : 'mdm_form_m_final';
+        let sKey = use5pp ? 'mdm_5pp_school_data' : 'school_monthly_data';
+
+        let cData = JSON.parse(localStorage.getItem(cKey));
         if(!cData) {
-            alert("⚠️ Form C has no saved data yet. Please fill Form C first.");
+            alert(`⚠️ ${use5pp ? '5+PP ' : ''}Form C has no saved data yet. Please fill Form C first.`);
             return;
         }
 
@@ -800,6 +979,7 @@
         let grandCost = parseFloat(cData['grand_cost']) || 0;
         let bvMT = parseFloat(cData['summ_bv_mt']) || 0;
         let pMT = parseFloat(cData['summ_p_mt']) || 0;
+        let vMT = parseFloat(cData['summ_v_mt']) || 0;
         let riceRate = parseFloat(cData['riceRate']) || 100;
         let costRate = parseFloat(cData['costRate']) || 5.45;
 
@@ -809,39 +989,49 @@
             if(mt > 0 || cp > 0) cookDays++;
         }
 
-        let bvRice, pRice, bvCost, pCost;
+        let bvRice, pRice, vRice, bvCost, pCost, vCost;
         if (cData['adv_enabled'] === '1') {
             let bvR = parseFloat(cData['adv_rice_0']) || 0;
             let bvC = parseFloat(cData['adv_cost_0']) || 0;
             bvRice = ((bvMT * bvR) / 1000).toFixed(2);
             bvCost = (bvMT * bvC).toFixed(2);
             let pRVal = 0, pCVal = 0;
-            for (let g = 1; g < 5; g++) {
+            for (let g = 1; g <= 4; g++) {
                 let colMT = parseFloat(cData[`col_${g}_mt`]) || 0;
                 pRVal += (colMT * (parseFloat(cData[`adv_rice_${g}`]) || 0)) / 1000;
                 pCVal += colMT * (parseFloat(cData[`adv_cost_${g}`]) || 0);
             }
             pRice = pRVal.toFixed(2);
             pCost = pCVal.toFixed(2);
+            let vR = parseFloat(cData['adv_rice_5']) || 0;
+            let vC = parseFloat(cData['adv_cost_5']) || 0;
+            vRice = ((vMT * vR) / 1000).toFixed(2);
+            vCost = (vMT * vC).toFixed(2);
         } else {
             bvRice = ((bvMT * riceRate) / 1000).toFixed(2);
             pRice = ((pMT * riceRate) / 1000).toFixed(2);
+            vRice = ((vMT * riceRate) / 1000).toFixed(2);
             bvCost = (bvMT * costRate).toFixed(2);
             pCost = (pMT * costRate).toFixed(2);
+            vCost = (vMT * costRate).toFixed(2);
         }
 
         // Update Form M
-        let mData = JSON.parse(localStorage.getItem('mdm_form_m_final')) || {};
+        let mData = JSON.parse(localStorage.getItem(mKey)) || {};
         mData['u_cook_days'] = cookDays || '';
         mData['u_mdm_takers'] = grandMT || '';
         mData['rice_bv_util'] = bvRice;
         mData['rice_iv_util'] = pRice;
         mData['cost_bv_util'] = bvCost;
         mData['cost_iv_util'] = pCost;
-        localStorage.setItem('mdm_form_m_final', JSON.stringify(mData));
+        if (use5pp) {
+            mData['rice_v_util'] = vRice;
+            mData['cost_v_util'] = vCost;
+        }
+        localStorage.setItem(mKey, JSON.stringify(mData));
 
         // Update School Data
-        let sData = JSON.parse(localStorage.getItem('school_monthly_data')) || {};
+        let sData = JSON.parse(localStorage.getItem(sKey)) || {};
         sData['s_days_served'] = cookDays || '';
         sData['s_meals_bv'] = bvMT || '';
         sData['s_meals_iv'] = pMT || '';
@@ -849,10 +1039,16 @@
         sData['ri_iv_ex'] = pRice;
         sData['cc_bv_ex'] = bvCost;
         sData['cc_iv_ex'] = pCost;
-        localStorage.setItem('school_monthly_data', JSON.stringify(sData));
+        if (use5pp) {
+            sData['s_meals_v'] = vMT || '';
+            sData['ri_v_ex'] = vRice;
+            sData['cc_v_ex'] = vCost;
+        }
+        localStorage.setItem(sKey, JSON.stringify(sData));
 
         updateFormStatusChips();
-        alert(`✅ Synchronization Complete!\n\n• Cooking Days: ${cookDays}\n• MDM Takers (Total Meals): ${grandMT}\n• Bal Vatika Meals: ${bvMT}\n• Class I-V Meals: ${pMT}\n• Rice Utilized: ${grandRice} kg\n• Cooking Cost: Rs. ${grandCost}\n\nValues injected into Form M and School Monthly Data.`);
+        let extraLine = use5pp ? `\n• Class V Meals: ${vMT}` : '';
+        alert(`✅ ${use5pp ? '5+PP ' : ''}Synchronization Complete!\n\n• Cooking Days: ${cookDays}\n• MDM Takers (Total Meals): ${grandMT}\n• Bal Vatika Meals: ${bvMT}\n• Class I-${use5pp ? 'IV' : 'V'} Meals: ${pMT}${extraLine}\n• Rice Utilized: ${grandRice} kg\n• Cooking Cost: Rs. ${grandCost}\n\nValues injected into ${use5pp ? '5+PP ' : ''}Form M and School Monthly Data.`);
     }
 
     // --- 7. BACKUP & RESTORE ---
@@ -860,10 +1056,14 @@
         let backup = {
             exportDate: new Date().toISOString(),
             app: "MDM Helper Tool",
+            mode5pp: is5ppMode(),
             globalConfig: JSON.parse(localStorage.getItem('mdm_global_config')) || {},
             formC: JSON.parse(localStorage.getItem('mdm_form_c_final')) || {},
             formM: JSON.parse(localStorage.getItem('mdm_form_m_final')) || {},
-            schoolData: JSON.parse(localStorage.getItem('school_monthly_data')) || {}
+            schoolData: JSON.parse(localStorage.getItem('school_monthly_data')) || {},
+            formC5pp: JSON.parse(localStorage.getItem('mdm_5pp_form_c_final')) || {},
+            formM5pp: JSON.parse(localStorage.getItem('mdm_5pp_form_m_final')) || {},
+            schoolData5pp: JSON.parse(localStorage.getItem('mdm_5pp_school_data')) || {}
         };
         let blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
         let url = URL.createObjectURL(blob);
@@ -883,11 +1083,16 @@
         reader.onload = function(e) {
             try {
                 let data = JSON.parse(e.target.result);
+                if(typeof data.mode5pp === 'boolean') localStorage.setItem('mdm_5pp_mode', data.mode5pp ? '1' : '0');
                 if(data.globalConfig) localStorage.setItem('mdm_global_config', JSON.stringify(data.globalConfig));
                 if(data.formC) localStorage.setItem('mdm_form_c_final', JSON.stringify(data.formC));
                 if(data.formM) localStorage.setItem('mdm_form_m_final', JSON.stringify(data.formM));
                 if(data.schoolData) localStorage.setItem('school_monthly_data', JSON.stringify(data.schoolData));
+                if(data.formC5pp) localStorage.setItem('mdm_5pp_form_c_final', JSON.stringify(data.formC5pp));
+                if(data.formM5pp) localStorage.setItem('mdm_5pp_form_m_final', JSON.stringify(data.formM5pp));
+                if(data.schoolData5pp) localStorage.setItem('mdm_5pp_school_data', JSON.stringify(data.schoolData5pp));
                 alert("✅ Data Restored Successfully!");
+                apply5ppMode(is5ppMode());
                 loadConfigInputs();
                 updateFormStatusChips();
             } catch(err) {
@@ -898,11 +1103,14 @@
     }
 
     function clearAllDataPrompt() {
-        if(confirm("⚠️ Are you sure you want to clear ALL saved MDM data (Config, Form C, Form M, School Data)?")) {
+        if(confirm("⚠️ Are you sure you want to clear ALL saved MDM data (Standard & 5+PP Config, Form C, Form M, School Data)?")) {
             localStorage.removeItem('mdm_global_config');
             localStorage.removeItem('mdm_form_c_final');
             localStorage.removeItem('mdm_form_m_final');
             localStorage.removeItem('school_monthly_data');
+            localStorage.removeItem('mdm_5pp_form_c_final');
+            localStorage.removeItem('mdm_5pp_form_m_final');
+            localStorage.removeItem('mdm_5pp_school_data');
             location.reload();
         }
     }
