@@ -6,7 +6,7 @@
 [![GitHub Pages](https://img.shields.io/badge/Hosted_with-GitHub_Pages-blue?logo=github)](https://trixxexe.github.io/MDM-Helper-Tool/)
 [![Version](https://img.shields.io/badge/Release-v2.0.0-success)](#changelog)
 [![Paper Size](https://img.shields.io/badge/Print_Format-A4_Strict-red)](#printing-instructions)
-[![License](https://img.shields.io/badge/License-MIT-green)](#license)
+[![Copyright](https://img.shields.io/badge/Copyright-All_Rights_Reserved-orange)](#license--copyright)
 
 ---
 
@@ -55,29 +55,20 @@ This tool was created by **Jyotirmoy Ghosh**, a student of **Class X** at **Labp
 
 | Form | File | Description | Official Scope |
 | :--- | :--- | :--- | :--- |
-| **Form C** | [`form_c.html`](form_c.html) | Monthly Coverage Report | 26-day daily meal attendance (Bal Vatika & Classes I–VIII), automatic Rice (kg) and Cost (₹) totals, column sums, and grand summaries. |
+| **Form C** | [`form_c.html`](form_c.html) | Monthly Coverage Report | 26-day daily meal attendance (Bal Vatika & Classes I–VIII), automatic Rice (kg) and Cost (₹) totals, per-class rate setter, and grand summaries. |
 | **Form M** | [`form_m.html`](form_m.html) | Month-Wise Utilization | Food grains opening/closing balance, cooking cost utilization, SHG expenditure (Veg, Pulse, Oil, Spices, Fuel), and honorarium. |
 | **School Data**| [`school_data.html`](school_data.html) | School Monthly Data | School working days, meals served, cooking cost & food grains reconciliation, inspection metrics, and monitoring records. |
+| **Form C (5+PP)** | [`5ppform_c.html`](5ppform_c.html) | 5+PP Monthly Coverage | Dedicated primary school mode with Bal Vatika, Classes I–IV, and extra **Class V** column & calculations. |
+| **Form M (5+PP)** | [`5ppform_m.html`](5ppform_m.html) | 5+PP Monthly Utilization | Dedicated utilization form with separate Bal Vatika, Class I–IV, and **Class V** rows. |
+| **School Data (5+PP)** | [`5ppschool_data.html`](5ppschool_data.html) | 5+PP School Data | Dedicated monthly school data sheet with **Class V** meals, cooking cost, and food grains tracking. |
 
 ---
 
-## 🚀 How to Host on GitHub Pages
+## 🚀 GitHub Pages Deployment
 
-This project is completely client-side (pure HTML5, CSS3, vanilla JavaScript) with zero build tools or external server dependencies.
+This project is completely client-side (pure HTML5, CSS3, vanilla JavaScript) with zero build tools or external server dependencies, deployed from the `main` branch via GitHub Pages at:
 
-1. **Fork or Push** this repository to your GitHub account:
-   ```bash
-   git add .
-   git commit -m "Deploy MDM Helper Tool"
-   git push origin main
-   ```
-2. In your GitHub repository, open **Settings** &rarr; **Pages**.
-3. Under **Build and deployment**:
-   - **Source**: Select `Deploy from a branch`.
-   - **Branch**: Select `main` and folder `/ (root)`.
-   - Click **Save**.
-4. GitHub Pages will publish your site in under a minute at:  
-   `https://<your-username>.github.io/<repository-name>/`
+`https://trixxexe.github.io/MDM-Helper-Tool/`
 
 ---
 
@@ -113,6 +104,9 @@ Open [http://localhost:5500](http://localhost:5500) in your browser.
 
 ---
 
-## 📄 License
+## License & Copyright
 
-This tool is released under the **MIT License**. Created by Jyotirmoy Ghosh for teachers and educators across West Bengal.
+**Copyright © 2026 Jyotirmoy Ghosh ([@trixxexe](https://github.com/trixxexe)). All Rights Reserved.**
+
+- Teachers and educators are free to **use** this tool via the official hosted website for Mid-Day Meal paperwork and printing.
+- Copying, modifying, rebranding, redistributing, removing developer credits, or rehosting this source code without prior written permission from the author is **strictly prohibited**. See [`LICENSE`](LICENSE) for full terms.
