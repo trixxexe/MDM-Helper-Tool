@@ -122,14 +122,43 @@
         .workspace-area {
             width: 100%;
             display: flex;
-            justify-content: center;
+            justify-content: flex-start;
             align-items: flex-start;
             padding: 10px 0 40px 0;
             overflow-x: auto;
         }
         .page-scaler {
+            margin: 0 auto;
             transform-origin: top center;
             transition: transform 0.15s ease-out;
+        }
+
+        /* Mobile Mode: Native document layout for full pinch-zoom (in & out) and unobstructed horizontal scrolling */
+        body.mode-mobile {
+            min-width: calc(210mm + 20px);
+        }
+        body.mode-mobile .settings-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 6px;
+            text-align: left;
+            padding: 10px 14px;
+        }
+        body.mode-mobile .workspace-area {
+            display: block;
+            width: auto;
+            padding: 0;
+            overflow: visible;
+        }
+        body.mode-mobile .page-scaler {
+            margin: 0;
+            transform: none !important;
+            transition: none;
+        }
+        body.mode-mobile .page {
+            margin: 15px auto;
         }
 
         /* Main Watermark (Untouched) */
@@ -201,7 +230,7 @@
         /* STRICT A4 PRINT RULES (100% PRESERVED) */
         @media print {
             @page { size: A4 portrait; margin: 0; }
-            body { background: white !important; margin: 0 !important; padding: 0 !important; }
+            body, body.mode-mobile, body.mode-pc { background: white !important; margin: 0 !important; padding: 0 !important; min-width: 0 !important; width: 210mm !important; }
             .workspace-area { padding: 0 !important; margin: 0 !important; display: block !important; overflow: visible !important; }
             .page-scaler { transform: none !important; margin: 0 !important; }
             .page { width: 210mm !important; height: 297mm !important; margin: 0 !important; padding: 10mm !important; box-shadow: none !important; border: none !important; page-break-after: avoid; page-break-inside: avoid; }
@@ -388,6 +417,8 @@
     function getActiveMode() {
         let saved = localStorage.getItem('mdm_view_mode');
         if (saved === 'pc' || saved === 'mobile') return saved;
+        const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        if (isMobileDevice) return 'mobile';
         return window.innerWidth >= 992 ? 'pc' : 'mobile';
     }
 

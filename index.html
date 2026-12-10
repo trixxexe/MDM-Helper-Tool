@@ -24,10 +24,17 @@
             min-height: 100vh;
             display: flex;
             justify-content: center;
-            align-items: center;
+            align-items: flex-start;
             padding: 20px;
-            overflow-x: hidden;
             position: relative;
+        }
+        .container, .pc-container { margin: auto; }
+        .bg-blobs {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
         }
 
         /* --- BACKGROUND ANIMATION (Liquid Blobs) --- */
@@ -442,9 +449,11 @@
 </head>
 <body class="mode-mobile">
 
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
 
     <!-- Floating mode switcher for Mobile view -->
     <div class="mobile-mode-pill mobile-view" onclick="toggleMode('pc')" title="Switch to PC Mode">
@@ -741,6 +750,8 @@
     function getActiveMode() {
         let saved = localStorage.getItem('mdm_view_mode');
         if (saved === 'pc' || saved === 'mobile') return saved;
+        const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        if (isMobileDevice) return 'mobile';
         // Auto-detect based on screen width: default to PC on desktop screens
         return window.innerWidth >= 992 ? 'pc' : 'mobile';
     }
