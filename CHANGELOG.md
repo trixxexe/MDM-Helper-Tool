@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.3.2] - 2026-12-10
+
+### 🔍 Mobile Zoom Controls (`🔍-` / `%` / `🔍+` / `↔ Fit`)
+
+#### Added
+- **Mobile Toolbar Zoom Controls**: Added `🔍-`, `100%` (reset), `🔍+`, and `↔ Fit` buttons directly inside the sticky mobile `.settings-bar-inner` across all 6 forms (`form_c.html`, `5ppform_c.html`, `form_m.html`, `5ppform_m.html`, `school_data.html`, `5ppschool_data.html`).
+- **Responsive Mobile Scaling**: `setZoom()`, `resetZoom()`, and `zoomFitWidth()` dynamically scale from `top left` (`30%`–`180%`) and resize the scrollable container cleanly in Mobile Mode so there is zero empty dead-space, while keeping the `Sl. No.` / `Date` column anchored on the left and `@media print` at strict `100%` A4 dimensions.
+
+---
+
 ## [2.3.1] - 2026-12-10
 
 ### 🐛 Mobile Chrome Zooming & Date Column Scroll Fix

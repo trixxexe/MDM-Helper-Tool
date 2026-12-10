@@ -16,12 +16,25 @@
         
         /* Mobile Settings Bar */
         .settings-bar { background: #222; color: white; padding: 10px; text-align: center; font-family: sans-serif; }
+        .settings-bar-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 6px;
+            position: sticky;
+            left: 0;
+            max-width: calc(100vw - 24px);
+        }
         .settings-bar input { width: 50px; text-align: center; background: white; color: black; border: none; padding: 2px; }
         .settings-bar input:disabled { opacity: 0.45; background: #ccc; }
-        .btn { border: none; padding: 5px 15px; cursor: pointer; font-weight: bold; margin-left: 10px; border-radius: 3px; }
+        .btn { border: none; padding: 5px 12px; cursor: pointer; font-weight: bold; margin-left: 4px; border-radius: 3px; }
         .btn-clear { background: #d9534f; color: white; } .btn-print { background: white; color: black; }
         .btn-adv { background: #444; color: #fff; border: 1px solid #666; }
         .btn-adv.btn-adv-active { background: #f59e0b; color: #111; border-color: #f59e0b; }
+        .mob-zoom-group { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+        .btn-zoom { background: #3a3a44; color: #fff; border: 1px solid #555; padding: 4px 8px; margin-left: 0; font-size: 12px; }
+        .btn-zoom-fit { background: #007AFF; border-color: #007AFF; }
         .mode-5pp-tag { display: inline-block; background: #10b981; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 4px; margin-right: 6px; vertical-align: middle; letter-spacing: 0.4px; }
 
         /* Mode Visibility */
@@ -233,13 +246,9 @@
             min-width: calc(210mm + 20px);
         }
         body.mode-mobile .settings-bar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 6px;
+            display: block;
             text-align: left;
-            padding: 10px 14px;
+            padding: 8px 12px;
         }
         body.mode-mobile .workspace-area {
             display: block;
@@ -249,7 +258,7 @@
         }
         body.mode-mobile .page-scaler {
             margin: 0;
-            transform: none !important;
+            transform-origin: top left;
             transition: none;
         }
         body.mode-mobile .page {
@@ -323,8 +332,8 @@
         @media print {
             @page { size: A4 portrait; margin: 0; }
             body, body.mode-mobile, body.mode-pc { background: white !important; margin: 0 !important; padding: 0 !important; min-width: 0 !important; width: 210mm !important; }
-            .workspace-area { padding: 0 !important; margin: 0 !important; display: block !important; overflow: visible !important; }
-            .page-scaler { transform: none !important; margin: 0 !important; }
+            .workspace-area { padding: 0 !important; margin: 0 !important; width: auto !important; height: auto !important; display: block !important; overflow: visible !important; }
+            .page-scaler { transform: none !important; width: auto !important; height: auto !important; margin: 0 !important; }
             .page { width: 210mm !important; height: 297mm !important; margin: 0 !important; padding: 10mm !important; box-shadow: none !important; border: none !important; }
             .settings-bar, .pc-topbar, .mobile-mode-pill, .date-picker, .adv-modal-overlay { display: none !important; }
             input { background: transparent !important; }
@@ -336,13 +345,21 @@
 
 <!-- 1. MOBILE SETTINGS BAR -->
 <div class="settings-bar">
-    <span class="mode-5pp-tag">5+PP</span>
-    <strong>SETTINGS:</strong> 
-    <label>Rice(g):</label><input type="number" id="riceRate" value="100" oninput="recalculateAll()"> 
-    <label>Cost(Rs):</label><input type="number" id="costRate" value="5.45" oninput="recalculateAll()"> 
-    <button class="btn btn-adv" id="mobileAdvRateBtn" onclick="openAdvancedRatesModal()">⚙️ Adv</button>
-    <button class="btn btn-clear" onclick="clearData()">🗑️ Clear</button> 
-    <button class="btn btn-print" onclick="window.print()">🖨️ Print</button>
+    <div class="settings-bar-inner">
+        <span class="mode-5pp-tag">5+PP</span>
+        <strong>SETTINGS:</strong> 
+        <label>Rice(g):</label><input type="number" id="riceRate" value="100" oninput="recalculateAll()"> 
+        <label>Cost(Rs):</label><input type="number" id="costRate" value="5.45" oninput="recalculateAll()"> 
+        <button class="btn btn-adv" id="mobileAdvRateBtn" onclick="openAdvancedRatesModal()">⚙️ Adv</button>
+        <button class="btn btn-clear" onclick="clearData()">🗑️ Clear</button> 
+        <button class="btn btn-print" onclick="window.print()">🖨️ Print</button>
+        <div class="mob-zoom-group">
+            <button type="button" class="btn btn-zoom" onclick="zoomOut()" title="Zoom Out">🔍-</button>
+            <button type="button" class="btn btn-zoom" onclick="zoomReset()" id="mobZoomLevelBtn" title="Reset Zoom">100%</button>
+            <button type="button" class="btn btn-zoom" onclick="zoomIn()" title="Zoom In">🔍+</button>
+            <button type="button" class="btn btn-zoom btn-zoom-fit" onclick="zoomFitWidth()" title="Fit A4 page to screen">↔ Fit</button>
+        </div>
+    </div>
 </div>
 
 <!-- Floating pill to switch to PC mode from mobile view -->
@@ -591,6 +608,7 @@
     }
 
     function applyMode(mode) {
+        resetZoom();
         if (mode === 'pc') {
             document.body.classList.remove('mode-mobile');
             document.body.classList.add('mode-pc');
@@ -598,7 +616,6 @@
         } else {
             document.body.classList.remove('mode-pc');
             document.body.classList.add('mode-mobile');
-            resetZoom();
         }
     }
 
@@ -620,21 +637,83 @@
         let pcc = document.getElementById('pcCostRate'); if(pcc) pcc.value = c;
     }
 
-    // --- 3. ZOOM SYSTEM FOR PC ---
+    // --- 3. ZOOM SYSTEM (PC & MOBILE) ---
     function setZoom(scale) {
-        currentScale = Math.max(0.4, Math.min(1.5, scale));
+        currentScale = Math.max(0.3, Math.min(1.8, scale));
         let scaler = document.getElementById('pageScaler');
-        scaler.style.transform = `scale(${currentScale})`;
+        let area = document.getElementById('workspaceArea');
+        let page = document.querySelector('.page');
+        let pctText = Math.round(currentScale * 100) + '%';
+
+        if (document.body.classList.contains('mode-mobile')) {
+            if (Math.abs(currentScale - 1.0) < 0.01) {
+                resetZoom();
+                return;
+            }
+            let pageW = page ? page.offsetWidth : 794;
+            let pageH = page ? page.offsetHeight : 1123;
+            let scaledW = Math.ceil(pageW * currentScale);
+            let scaledH = Math.ceil(pageH * currentScale);
+
+            scaler.style.transformOrigin = 'top left';
+            scaler.style.transform = `scale(${currentScale})`;
+            scaler.style.width = pageW + 'px';
+            scaler.style.height = pageH + 'px';
+
+            if (area) {
+                area.style.width = scaledW + 'px';
+                area.style.height = scaledH + 'px';
+                area.style.overflow = 'hidden';
+                area.style.margin = (scaledW + 20 <= window.innerWidth) ? '12px auto' : '12px 10px';
+            }
+            if (page) page.style.margin = '0';
+            document.body.style.minWidth = (scaledW + 20 > window.innerWidth) ? (scaledW + 20) + 'px' : '100%';
+        } else {
+            if (area) {
+                area.style.width = '';
+                area.style.height = '';
+                area.style.overflow = '';
+                area.style.margin = '';
+            }
+            if (page) page.style.margin = '';
+            document.body.style.minWidth = '';
+            scaler.style.width = '';
+            scaler.style.height = '';
+            scaler.style.transformOrigin = 'top center';
+            scaler.style.transform = `scale(${currentScale})`;
+        }
+
         let btn = document.getElementById('zoomLevelBtn');
-        if(btn) btn.innerText = Math.round(currentScale * 100) + '%';
+        if(btn) btn.innerText = pctText;
+        let mobBtn = document.getElementById('mobZoomLevelBtn');
+        if(mobBtn) mobBtn.innerText = pctText;
     }
     function zoomIn() { setZoom(currentScale + 0.08); }
     function zoomOut() { setZoom(currentScale - 0.08); }
-    function zoomReset() { setZoom(1.0); }
+    function zoomReset() { resetZoom(); }
     function resetZoom() {
         let scaler = document.getElementById('pageScaler');
-        if (scaler) scaler.style.transform = 'none';
+        let area = document.getElementById('workspaceArea');
+        let page = document.querySelector('.page');
+        if (scaler) {
+            scaler.style.transform = '';
+            scaler.style.transformOrigin = '';
+            scaler.style.width = '';
+            scaler.style.height = '';
+        }
+        if (area) {
+            area.style.width = '';
+            area.style.height = '';
+            area.style.overflow = '';
+            area.style.margin = '';
+        }
+        if (page) page.style.margin = '';
+        document.body.style.minWidth = '';
         currentScale = 1.0;
+        let btn = document.getElementById('zoomLevelBtn');
+        if(btn) btn.innerText = '100%';
+        let mobBtn = document.getElementById('mobZoomLevelBtn');
+        if(mobBtn) mobBtn.innerText = '100%';
     }
     function zoomFitHeight() {
         let topbar = document.querySelector('.pc-topbar');
@@ -644,10 +723,16 @@
         setZoom(s);
     }
     function zoomFitWidth() {
-        let area = document.getElementById('workspaceArea');
-        let availW = (area ? area.clientWidth : window.innerWidth) - 40;
-        let s = availW / 820;
-        setZoom(s);
+        let page = document.querySelector('.page');
+        let pageW = page ? page.offsetWidth : 794;
+        if (document.body.classList.contains('mode-mobile')) {
+            let availW = (document.documentElement.clientWidth || window.innerWidth) - 20;
+            setZoom(availW / pageW);
+        } else {
+            let area = document.getElementById('workspaceArea');
+            let availW = (area ? area.clientWidth : window.innerWidth) - 40;
+            setZoom(availW / (pageW + 26));
+        }
     }
 
     // --- 4. BOX CREATION ---
