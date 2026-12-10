@@ -7,6 +7,72 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.3.1] - 2026-12-10
+
+### 🐛 Mobile Chrome Zooming & Date Column Scroll Fix
+
+#### Fixed
+- **Mobile Pinch-Zoom (In & Out) Restored**:
+  - Removed the inner `100%`-width `overflow-x: auto` wrapper trap in `body.mode-mobile` across all 6 form pages (`form_c.html`, `5ppform_c.html`, `form_m.html`, `5ppform_m.html`, `school_data.html`, `5ppschool_data.html`) and set `min-width: calc(210mm + 20px)` on `body.mode-mobile` so Chrome Mobile natively allows zooming all the way out to view the full A4 sheet as well as zooming in.
+  - Wrapped dashboard background blobs in a fixed `.bg-blobs` container in `index.html` and removed `overflow-x: hidden` from `body` so pinch-zoom and panning work smoothly.
+- **Unreachable Date Column on Mobile Fixed**:
+  - Replaced `justify-content: center` with block document flow on mobile (and `justify-content: flex-start` + `margin: 0 auto` on `.page-scaler` in PC mode) so the left side (`Sl. No.` and `CMDM Serving Date` column) is never pushed into negative unreachable scroll space.
+  - Left-aligned `.settings-bar` controls on mobile so settings, rates, `Adv`, `Clear`, and `Print` buttons are immediately accessible at the top-left without horizontal scrolling.
+- **Mobile Device Mode Detection Safeguard**:
+  - Added mobile user-agent detection in `getActiveMode()` across all 7 HTML files so phones and tablets remain in Mobile Mode by default even in landscape orientation or when Chrome "Desktop site" is enabled (unless manually switched).
+- **Print Safety**:
+  - Added `min-width: 0 !important` in `@media print` across all forms to guarantee strict single-page A4 printing.
+
+---
+
+## [2.3.0] - 2026-12-09
+
+### ©️ Copyright & All Rights Reserved
+
+#### Added
+- Added [`LICENSE`](LICENSE) reserving all rights under **Copyright © 2026 Jyotirmoy Ghosh (@trixxexe)**.
+- Added HTML copyright comments and `<meta name="author">` / `<meta name="copyright">` tags across all 7 HTML files (`index.html`, `form_c.html`, `form_m.html`, `school_data.html`, `5ppform_c.html`, `5ppform_m.html`, `5ppschool_data.html`).
+
+#### Changed
+- Updated [`README.md`](README.md) to replace the MIT license badge and text with **Copyright — All Rights Reserved**, added the `5+PP` forms to the forms overview table, and updated GitHub Pages deployment notes.
+
+---
+
+## [2.2.0] - 2026-12-07
+
+### 🏫 5+PP Primary School Mode (Bal Vatika + Classes I–V)
+
+#### Added
+- **5+PP Mode Toggle & Redirects (`index.html`)**:
+  - Added synced **5+PP Mode** toggle switches (`#mob5ppToggle` in Mobile View and `#pc5ppToggle` in PC View), persisted via `mdm_5pp_mode` in `localStorage`.
+  - Automatically redirects form links to `5ppform_c.html`, `5ppform_m.html`, and `5ppschool_data.html` when enabled.
+  - Extended Common School Setup, Form Status Chips, 1-Click Sync (`syncFormCToAll`), JSON Backup/Restore, and Reset to manage dedicated 5+PP storage keys (`mdm_5pp_form_c_final`, `mdm_5pp_form_m_final`, `mdm_5pp_school_data`) cleanly alongside standard data.
+- **`5ppform_c.html`**:
+  - Dedicated Form C with an extra **Class V (`g5`: CP & MT)** column alongside Bal Vatika and Classes I–IV inside the strict `210mm × 297mm` A4 layout.
+  - Auto-calculates footer summaries for Bal Vatika, Class I–IV, Class V (`summ_v_cp` / `summ_v_mt`), and Combined PP + I–V (`summ_all_cp` / `summ_all_mt`).
+  - Updated **Quick Fill**, **Advanced Per-Class Rates Modal** (all 6 classes + 5+PP preset), Excel keyboard navigation, and **Sync All** for Class V support.
+- **`5ppform_m.html`**:
+  - Added separate **Class V** rows (`rice_v_*`, `cost_v_*`) in Food Grains Utilization and Cooking Cost Utilization, plus Class V-aware `calcRice()`, `calcCost()`, and `importFromFormC()`.
+- **`5ppschool_data.html`**:
+  - Added **Total Meals Served of Class V** (`s_meals_v`) and separate **Class V** reconciliation rows for Cooking Cost (`cc_v_*`) and Food Grains / Rice (`ri_v_*`), plus Class V-aware `calcCC()`, `calcRice()`, and `importFromFormC()`.
+
+---
+
+## [2.1.0] - 2026-12-07
+
+### ⚙️ Advanced Per-Class Rice Allotment & Cost Rate Setter
+
+#### Added
+- **Per-Class Rate Configuration (`form_c.html`, `5ppform_c.html`)**:
+  - Added **`⚙️ Advanced`** button in the PC top bar (`#advRateBtn`) and **`⚙️ Adv`** button in the Mobile settings bar (`#mobileAdvRateBtn`) right beside the universal `Rice(g)` and `Cost(Rs)` inputs.
+  - Added `#advRatesModal` allowing individual **Rice Allotment (g)** and **Cooking Cost (₹)** configuration for each class column (`Bal Vatika`, `Class I/V`–`Class IV/VIII`, or `Class I`–`Class V` in 5+PP mode).
+  - Includes quick presets (**Copy Universal Rate to All**, **Primary + Upper Primary Preset**) and a 1-click **Use Universal Rate** toggle to revert to standard universal mode.
+  - Automatically disables universal rate inputs and highlights the active button (`ON`) when per-class mode is enabled; persists settings in `localStorage`.
+- **Per-Class Sync Compatibility (`index.html`, `form_m.html`, `school_data.html`)**:
+  - Updated `syncToAllForms()`, `syncFormCToAll()`, and `importFromFormC()` to compute exact Bal Vatika and Class I–IV/V–VIII totals using per-class rates whenever Advanced mode is active.
+
+---
+
 ## [2.0.0] - 2026-11-08
 
 ### 🌟 Major Update: PC Mode & Productivity Release
