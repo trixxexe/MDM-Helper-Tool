@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="author" content="Jyotirmoy Ghosh">
     <meta name="copyright" content="Copyright (c) 2026 Jyotirmoy Ghosh. All Rights Reserved.">
     <title>MDM Helper Tool - West Bengal</title>
@@ -444,6 +444,36 @@
         .switch-5pp input:checked + .slider-5pp { background-color: #10b981; }
         .switch-5pp input:checked + .slider-5pp:before { transform: translateX(22px); }
 
+        /* --- CURVED SCREEN SAFE MODE --- */
+        .mode-curved-card.active {
+            background: rgba(14, 165, 233, 0.16);
+            border-color: rgba(14, 165, 233, 0.65);
+        }
+        .pc-curved-banner.active {
+            background: rgba(14, 165, 233, 0.14);
+            border-color: #0ea5e9;
+        }
+        .tag-curved {
+            display: none;
+            background: #0ea5e9;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 20px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+        body.curved-screen .tag-curved { display: inline-block; }
+        body.curved-screen .switch-5pp input:checked + .slider-curved { background-color: #0ea5e9; }
+        body.curved-screen {
+            padding: max(20px, env(safe-area-inset-top)) max(26px, env(safe-area-inset-right) + 18px) max(26px, env(safe-area-inset-bottom) + 16px) max(26px, env(safe-area-inset-left) + 18px);
+        }
+        body.curved-screen .mobile-mode-pill {
+            bottom: max(22px, env(safe-area-inset-bottom) + 12px);
+            right: max(22px, env(safe-area-inset-right) + 12px);
+        }
+
         @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
@@ -511,6 +541,17 @@
             <label class="switch-5pp" title="Toggle 5+PP Mode">
                 <input type="checkbox" id="mob5ppToggle" onchange="toggle5ppMode(this.checked)">
                 <span class="slider-5pp"></span>
+            </label>
+        </div>
+
+        <div class="mode-5pp-card mode-curved-card" id="mobCurvedCard">
+            <div>
+                <div style="font-weight:800; font-size:14px; color:#222;">📱 Curved Screen Mode <span class="tag-curved">ON</span></div>
+                <div style="font-size:11px; color:#555; margin-top:2px;">Safe edges &amp; auto-fit so grid borders never cut off</div>
+            </div>
+            <label class="switch-5pp" title="Toggle Curved Screen Safe Mode">
+                <input type="checkbox" id="mobCurvedToggle" onchange="toggleCurvedMode(this.checked)">
+                <span class="slider-5pp slider-curved"></span>
             </label>
         </div>
 
@@ -654,6 +695,23 @@
                     <label class="switch-5pp" title="Enable 5+PP Mode">
                         <input type="checkbox" id="pc5ppToggle" onchange="toggle5ppMode(this.checked)">
                         <span class="slider-5pp"></span>
+                    </label>
+                </div>
+
+                <!-- CURVED SCREEN MODE TOGGLE BANNER -->
+                <div class="pc-5pp-banner pc-curved-banner" id="pcCurvedBanner">
+                    <div>
+                        <div style="font-weight:800; font-size:15px; color:#111; display:flex; align-items:center; gap:8px;">
+                            <span>📱 Curved Screen Safe Mode (Mobile)</span>
+                            <span class="status-chip" id="pcCurvedStatusChip">OFF</span>
+                        </div>
+                        <div style="font-size:12px; color:#555; margin-top:3px;">
+                            Adds extra left/right flat-zone margins &amp; auto-fits the full A4 form inside curved phone displays so no grid line or border gets cut off.
+                        </div>
+                    </div>
+                    <label class="switch-5pp" title="Enable Curved Screen Safe Mode">
+                        <input type="checkbox" id="pcCurvedToggle" onchange="toggleCurvedMode(this.checked)">
+                        <span class="slider-5pp slider-curved"></span>
                     </label>
                 </div>
 
@@ -832,6 +890,34 @@
         updateFormStatusChips();
     }
 
+    // --- 1c. CURVED SCREEN SAFE MODE MANAGEMENT ---
+    function isCurvedMode() {
+        return localStorage.getItem('mdm_curved_mode') === '1';
+    }
+
+    function toggleCurvedMode(enabled) {
+        localStorage.setItem('mdm_curved_mode', enabled ? '1' : '0');
+        applyCurvedMode(enabled);
+    }
+
+    function applyCurvedMode(enabled) {
+        document.body.classList.toggle('curved-screen', enabled);
+        let mobToggle = document.getElementById('mobCurvedToggle');
+        let pcToggle = document.getElementById('pcCurvedToggle');
+        let mobCard = document.getElementById('mobCurvedCard');
+        let pcBanner = document.getElementById('pcCurvedBanner');
+        let pcChip = document.getElementById('pcCurvedStatusChip');
+
+        if (mobToggle) mobToggle.checked = enabled;
+        if (pcToggle) pcToggle.checked = enabled;
+        if (mobCard) mobCard.classList.toggle('active', enabled);
+        if (pcBanner) pcBanner.classList.toggle('active', enabled);
+        if (pcChip) {
+            pcChip.innerText = enabled ? 'ACTIVE' : 'OFF';
+            pcChip.className = 'status-chip ' + (enabled ? 'saved' : '');
+        }
+    }
+
     // --- 2. TOGGLE CONFIG PANEL (MOBILE) ---
     function toggleConfig() {
         document.getElementById('configBox').classList.toggle('open');
@@ -850,6 +936,7 @@
         // Apply Modes
         applyMode(getActiveMode());
         apply5ppMode(is5ppMode());
+        applyCurvedMode(isCurvedMode());
 
         // Load Config Inputs
         loadConfigInputs();
@@ -1071,6 +1158,7 @@
             exportDate: new Date().toISOString(),
             app: "MDM Helper Tool",
             mode5pp: is5ppMode(),
+            modeCurved: isCurvedMode(),
             globalConfig: JSON.parse(localStorage.getItem('mdm_global_config')) || {},
             formC: JSON.parse(localStorage.getItem('mdm_form_c_final')) || {},
             formM: JSON.parse(localStorage.getItem('mdm_form_m_final')) || {},
@@ -1098,6 +1186,7 @@
             try {
                 let data = JSON.parse(e.target.result);
                 if(typeof data.mode5pp === 'boolean') localStorage.setItem('mdm_5pp_mode', data.mode5pp ? '1' : '0');
+                if(typeof data.modeCurved === 'boolean') localStorage.setItem('mdm_curved_mode', data.modeCurved ? '1' : '0');
                 if(data.globalConfig) localStorage.setItem('mdm_global_config', JSON.stringify(data.globalConfig));
                 if(data.formC) localStorage.setItem('mdm_form_c_final', JSON.stringify(data.formC));
                 if(data.formM) localStorage.setItem('mdm_form_m_final', JSON.stringify(data.formM));
@@ -1107,6 +1196,7 @@
                 if(data.schoolData5pp) localStorage.setItem('mdm_5pp_school_data', JSON.stringify(data.schoolData5pp));
                 alert("✅ Data Restored Successfully!");
                 apply5ppMode(is5ppMode());
+                applyCurvedMode(isCurvedMode());
                 loadConfigInputs();
                 updateFormStatusChips();
             } catch(err) {

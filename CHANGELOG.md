@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.3.3] - 2026-12-10
+
+### 📱 Curved Screen Safe Mode
+
+#### Added
+- **Curved Screen Mode Switch (`index.html` & Form Toolbars)**:
+  - Added synced **Curved Screen Mode** toggle switches (`#mobCurvedToggle` in Mobile View and `#pcCurvedToggle` in PC View) on `index.html`, plus a quick **`📱 Curved`** toggle (`#mobileCurvedBtn`) inside the mobile settings bar on all 6 forms (`form_c.html`, `5ppform_c.html`, `form_m.html`, `5ppform_m.html`, `school_data.html`, `5ppschool_data.html`).
+  - Persists setting in `localStorage` (`mdm_curved_mode`) and includes it in JSON Backup/Restore.
+- **Flat-Center Safe Gutters & Auto-Fit**:
+  - Enabled `viewport-fit=cover` across all 7 HTML files and used `env(safe-area-inset-*)` + extra horizontal safe padding (`22px`–`24px` left/right gutter) so curved/rounded OLED edges never clip outer table borders, `Sl. No.` / `Date`, `Menu`, or toolbar controls.
+  - When Curved Screen Mode is active on mobile, `applyCurvedMode()` automatically fits the entire A4 sheet cleanly inside the flat center of the screen so all 4 grid borders are visible at once, while keeping strict `210mm × 297mm` print output untouched.
+
+---
+
 ## [2.3.2] - 2026-12-10
 
 ### 🔍 Mobile Zoom Controls (`🔍-` / `%` / `🔍+` / `↔ Fit`)

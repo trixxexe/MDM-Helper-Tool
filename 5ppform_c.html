@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="author" content="Jyotirmoy Ghosh">
     <meta name="copyright" content="Copyright (c) 2026 Jyotirmoy Ghosh. All Rights Reserved.">
     <title>Form C (5+PP Mode) - Monthly Coverage</title>
@@ -35,6 +35,8 @@
         .mob-zoom-group { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
         .btn-zoom { background: #3a3a44; color: #fff; border: 1px solid #555; padding: 4px 8px; margin-left: 0; font-size: 12px; }
         .btn-zoom-fit { background: #007AFF; border-color: #007AFF; }
+        .btn-curved { background: #3a3a44; color: #fff; border: 1px solid #555; padding: 4px 8px; margin-left: 0; font-size: 12px; }
+        .btn-curved.active { background: #0ea5e9; border-color: #0ea5e9; color: #fff; }
         .mode-5pp-tag { display: inline-block; background: #10b981; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 4px; margin-right: 6px; vertical-align: middle; letter-spacing: 0.4px; }
 
         /* Mode Visibility */
@@ -264,6 +266,23 @@
         body.mode-mobile .page {
             margin: 15px auto;
         }
+        /* Curved Screen Safe Mode: keeps full grid & borders inside flat center */
+        body.mode-mobile.curved-screen {
+            min-width: calc(210mm + 48px);
+        }
+        body.mode-mobile.curved-screen .settings-bar {
+            padding: 10px max(22px, env(safe-area-inset-right) + 14px) 10px max(22px, env(safe-area-inset-left) + 14px);
+        }
+        body.mode-mobile.curved-screen .settings-bar-inner {
+            max-width: calc(100vw - max(44px, env(safe-area-inset-left) + env(safe-area-inset-right) + 28px));
+        }
+        body.mode-mobile.curved-screen .page {
+            margin: 18px auto;
+        }
+        body.mode-mobile.curved-screen .mobile-mode-pill {
+            bottom: max(22px, env(safe-area-inset-bottom) + 12px);
+            right: max(22px, env(safe-area-inset-right) + 12px);
+        }
 
         /* General Styles (Untouched) */
         .watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.08; pointer-events: none; width: 70%; z-index: 0; }
@@ -331,7 +350,7 @@
         /* STRICT A4 PRINT RULES (100% PRESERVED) */
         @media print {
             @page { size: A4 portrait; margin: 0; }
-            body, body.mode-mobile, body.mode-pc { background: white !important; margin: 0 !important; padding: 0 !important; min-width: 0 !important; width: 210mm !important; }
+            body, body.mode-mobile, body.mode-pc, body.curved-screen { background: white !important; margin: 0 !important; padding: 0 !important; min-width: 0 !important; width: 210mm !important; }
             .workspace-area { padding: 0 !important; margin: 0 !important; width: auto !important; height: auto !important; display: block !important; overflow: visible !important; }
             .page-scaler { transform: none !important; width: auto !important; height: auto !important; margin: 0 !important; }
             .page { width: 210mm !important; height: 297mm !important; margin: 0 !important; padding: 10mm !important; box-shadow: none !important; border: none !important; }
@@ -358,6 +377,7 @@
             <button type="button" class="btn btn-zoom" onclick="zoomReset()" id="mobZoomLevelBtn" title="Reset Zoom">100%</button>
             <button type="button" class="btn btn-zoom" onclick="zoomIn()" title="Zoom In">🔍+</button>
             <button type="button" class="btn btn-zoom btn-zoom-fit" onclick="zoomFitWidth()" title="Fit A4 page to screen">↔ Fit</button>
+            <button type="button" class="btn btn-curved" id="mobileCurvedBtn" onclick="toggleCurvedMode()" title="Safe edge margins & auto-fit for curved screens">📱 Curved</button>
         </div>
     </div>
 </div>
@@ -579,6 +599,7 @@
 
         // Apply Mode
         applyMode(getActiveMode());
+        applyCurvedMode(isCurvedMode(), true);
 
         document.querySelectorAll('input').forEach(el => { el.addEventListener('input', saveData); });
         loadData(); 
@@ -616,6 +637,30 @@
         } else {
             document.body.classList.remove('mode-pc');
             document.body.classList.add('mode-mobile');
+            if (isCurvedMode()) applyCurvedMode(true, true);
+        }
+    }
+
+    function isCurvedMode() {
+        return localStorage.getItem('mdm_curved_mode') === '1';
+    }
+
+    function toggleCurvedMode() {
+        let next = !isCurvedMode();
+        localStorage.setItem('mdm_curved_mode', next ? '1' : '0');
+        applyCurvedMode(next, true);
+    }
+
+    function applyCurvedMode(enabled, adjustZoom = false) {
+        document.body.classList.toggle('curved-screen', enabled);
+        let btn = document.getElementById('mobileCurvedBtn');
+        if (btn) {
+            btn.classList.toggle('active', enabled);
+            btn.innerText = enabled ? '📱 Curved (ON)' : '📱 Curved';
+        }
+        if (adjustZoom && document.body.classList.contains('mode-mobile')) {
+            if (enabled) zoomFitWidth();
+            else resetZoom();
         }
     }
 
@@ -650,6 +695,10 @@
                 resetZoom();
                 return;
             }
+            let isCurved = document.body.classList.contains('curved-screen');
+            let sidePad = isCurved ? 22 : 10;
+            let totalGutter = sidePad * 2;
+            let vpW = document.documentElement.clientWidth || window.innerWidth;
             let pageW = page ? page.offsetWidth : 794;
             let pageH = page ? page.offsetHeight : 1123;
             let scaledW = Math.ceil(pageW * currentScale);
@@ -664,10 +713,10 @@
                 area.style.width = scaledW + 'px';
                 area.style.height = scaledH + 'px';
                 area.style.overflow = 'hidden';
-                area.style.margin = (scaledW + 20 <= window.innerWidth) ? '12px auto' : '12px 10px';
+                area.style.margin = (scaledW + totalGutter <= vpW) ? '14px auto' : ('14px ' + sidePad + 'px');
             }
             if (page) page.style.margin = '0';
-            document.body.style.minWidth = (scaledW + 20 > window.innerWidth) ? (scaledW + 20) + 'px' : '100%';
+            document.body.style.minWidth = (scaledW + totalGutter > vpW) ? (scaledW + totalGutter) + 'px' : '100%';
         } else {
             if (area) {
                 area.style.width = '';
@@ -726,7 +775,8 @@
         let page = document.querySelector('.page');
         let pageW = page ? page.offsetWidth : 794;
         if (document.body.classList.contains('mode-mobile')) {
-            let availW = (document.documentElement.clientWidth || window.innerWidth) - 20;
+            let isCurved = document.body.classList.contains('curved-screen');
+            let availW = (document.documentElement.clientWidth || window.innerWidth) - (isCurved ? 48 : 20);
             setZoom(availW / pageW);
         } else {
             let area = document.getElementById('workspaceArea');
