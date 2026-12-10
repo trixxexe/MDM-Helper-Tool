@@ -18,7 +18,7 @@ This tool was created by **Jyotirmoy Ghosh**, a student of **Class X** at **Labp
 
 - **Developer**: Jyotirmoy Ghosh
 - **GitHub**: [@trixxexe](https://github.com/trixxexe)
-- **Instagram**: [@not_your_ritam](https://instagram.com/not_your_ritam)
+- **Instagram**: [@ritam.zip](https://instagram.com/ritam.zip)
 
 ---
 
