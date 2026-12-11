@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://trixxexe.github.io/MDM-Helper-Tool/sitemap.xml

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.3.4] - 2026-12-11
+
+### 🔎 Google Search SEO, Canonical Ownership & Social Previews
+
+#### Added
+- **`robots.txt` & `sitemap.xml`**: Added root `robots.txt` and `sitemap.xml` indexing all 7 official pages under `https://trixxexe.github.io/MDM-Helper-Tool/` for Google Search Console submission.
+- **SEO & Canonical Tags**: Added `<link rel="canonical">`, `<meta name="description">`, `<meta name="robots" content="index, follow">`, and `<link rel="icon" href="logo.png">` across all 7 HTML files to establish original domain ownership in search rankings.
+- **Social Media & WhatsApp Previews**: Added Open Graph (`og:*`) and Twitter Card tags across all pages, plus `WebApplication` JSON-LD structured data in `index.html`.
+
+---
+
 ## [2.3.3] - 2026-12-10
 
 ### 📱 Curved Screen Safe Mode
