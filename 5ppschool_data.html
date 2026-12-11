@@ -10,7 +10,10 @@
     <meta name="description" content="West Bengal Mid-Day Meal School Monthly Data for 5+PP Primary Schools (Bal Vatika, Class I–IV, and Class V) with auto balance calculations and strict A4 printing.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://trixxexe.github.io/MDM-Helper-Tool/5ppschool_data.html">
-    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#007AFF">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
     <meta property="og:type" content="website">
     <meta property="og:title" content="School Monthly Data (5+PP Mode) | MDM Helper Tool WB">
     <meta property="og:description" content="5+PP Primary School Monthly Data with Class V tracking and strict A4 print support.">
@@ -783,6 +786,11 @@
         saveData();
 
         alert(`✅ Imported successfully from 5+PP Form C!\n\n• Days Served: ${cookDays}\n• Bal Vatika: ${bvMT} meals | ${bvRice} kg | ₹${bvCost}\n• Class I–IV: ${pMT} meals | ${pRice} kg | ₹${pCost}\n• Class V: ${vMT} meals | ${vRice} kg | ₹${vCost}`);
+    }
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        window.addEventListener('load', function() {
+            navigator.serviceWorker.register('./sw.js').catch(function() {});
+        });
     }
 </script>
 

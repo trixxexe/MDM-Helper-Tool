@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.4.0] - 2026-12-11
+
+### 📲 Offline PWA & Real Global View Counter
+
+#### Added
+- **Offline PWA Support (`manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`)**:
+  - Generated true `192×192` and `512×512` PNG app icons (`icon-192.png`, `icon-512.png`) and configured `manifest.json` with relative `./` scope for GitHub Pages installability ("Add to Home Screen" / Desktop App).
+  - Added Service Worker (`sw.js`) pre-caching all 7 pages, icons, and manifest with **Network-First + Offline Cache Fallback** so the entire app works offline in low-connectivity areas while staying up-to-date when online.
+  - Added **`📲 Install App`** prompt buttons (`#mobInstallBtn`, `#pcInstallBtn`) and live **`🟢 Online • Offline Ready` / `🟠 Offline Mode`** indicator pills on `index.html`.
+- **Real Global View Counter (`index.html`)**:
+  - Replaced local-only view counting with live global view tracking (`countapi.mileshilliard.com`) shared across all users, with automatic `localStorage` caching and offline fallback.
+
+---
+
 ## [2.3.4] - 2026-12-11
 
 ### 🔎 Google Search SEO, Canonical Ownership & Social Previews

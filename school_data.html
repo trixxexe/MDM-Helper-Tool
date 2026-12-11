@@ -10,7 +10,10 @@
     <meta name="description" content="West Bengal Mid-Day Meal School Monthly Data form with automatic rice &amp; cooking cost closing balances and strict A4 print layout.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://trixxexe.github.io/MDM-Helper-Tool/school_data.html">
-    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#007AFF">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
     <meta property="og:type" content="website">
     <meta property="og:title" content="School Monthly Data | MDM Helper Tool WB">
     <meta property="og:description" content="Auto-calculate West Bengal Mid-Day Meal School Monthly Data with strict A4 print support.">
@@ -746,6 +749,11 @@
         saveData();
 
         alert(`✅ Imported successfully from Form C!\n\n• Days Served: ${cookDays}\n• Bal Vatika Meals: ${bvMT}\n• Class I-V Meals: ${pMT}\n• Bal Vatika Rice Exp: ${bvRice} kg\n• Class I-V Rice Exp: ${pRice} kg\n• Bal Vatika Cost Exp: ₹${bvCost}\n• Class I-V Cost Exp: ₹${pCost}`);
+    }
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        window.addEventListener('load', function() {
+            navigator.serviceWorker.register('./sw.js').catch(function() {});
+        });
     }
 </script>
 

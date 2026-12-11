@@ -10,7 +10,10 @@
     <meta name="description" content="West Bengal Mid-Day Meal Form C (Monthly Coverage Report) with automatic rice, cooking cost, date fill, per-class rates, and strict A4 print layout.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://trixxexe.github.io/MDM-Helper-Tool/form_c.html">
-    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#007AFF">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Form C - Monthly Coverage | MDM Helper Tool WB">
     <meta property="og:description" content="Auto-calculate West Bengal Mid-Day Meal Form C with strict A4 print support.">
@@ -1217,6 +1220,11 @@
             if (modal && modal.classList.contains('open')) closeAdvancedRatesModal();
         }
     });
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        window.addEventListener('load', function() {
+            navigator.serviceWorker.register('./sw.js').catch(function() {});
+        });
+    }
 </script>
 </body>
 </html>

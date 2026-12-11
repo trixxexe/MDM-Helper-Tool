@@ -1,0 +1,25 @@
+{
+  "name": "MDM Helper Tool - West Bengal",
+  "short_name": "MDM Helper",
+  "description": "West Bengal Mid-Day Meal (PM POSHAN) data entry and strict A4 printing helper tool for Form C, Form M, and School Monthly Data.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f0f2f5",
+  "theme_color": "#007AFF",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

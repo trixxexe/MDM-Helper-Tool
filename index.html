@@ -12,7 +12,10 @@
     <meta name="robots" content="index, follow">
     <meta name="google-site-verification" content="63VJdqSV0y_tw9QMHeCVTp34RNqfNvvGXrID-to4n2g">
     <link rel="canonical" href="https://trixxexe.github.io/MDM-Helper-Tool/">
-    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#007AFF">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="MDM Helper Tool - West Bengal">
     <meta property="og:title" content="MDM Helper Tool - West Bengal Mid-Day Meal Portal">
@@ -511,6 +514,40 @@
             right: max(22px, env(safe-area-inset-right) + 12px);
         }
 
+        /* --- PWA INSTALL & NETWORK STATUS --- */
+        .pwa-install-btn {
+            display: none;
+            width: 100%;
+            margin-top: 12px;
+            padding: 11px 16px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #007AFF, #0ea5e9);
+            color: #fff;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.28);
+            transition: transform 0.15s;
+        }
+        .pwa-install-btn:active { transform: scale(0.97); }
+        .pc-btn-install { display: none; background: #0ea5e9; color: #fff; border-color: #0ea5e9; }
+        .pc-btn-install:hover { background: #0284c7; color: #fff; }
+        .net-pill {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(16, 185, 129, 0.14);
+            color: #047857;
+        }
+        .net-pill.offline {
+            background: rgba(245, 158, 11, 0.2);
+            color: #92400e;
+        }
+
         @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
@@ -535,6 +572,8 @@
         <div class="glass-card">
             <h1>MDM Helper</h1>
             <div class="subtitle">West Bengal Mid-Day Meal Tool</div>
+            <div class="net-pill" id="mobNetStatus">🟢 Online &bull; Offline Ready</div>
+            <button class="pwa-install-btn" id="mobInstallBtn" onclick="triggerPWAInstall()">📲 Install App (Works Offline)</button>
         </div>
 
         <div class="glass-card" style="padding: 10px;">
@@ -612,7 +651,7 @@
             </div>
 
             <div style="text-align: center;">
-                <div class="counter-pill">👀 App Views: <span id="view-count">...</span></div>
+                <div class="counter-pill">👀 Global Views: <span id="view-count">...</span></div>
             </div>
         </div>
 
@@ -633,6 +672,8 @@
             </div>
             
             <div class="pc-actions">
+                <span class="net-pill" id="pcNetStatus" style="margin-top:0;">🟢 Online &bull; Offline Ready</span>
+                <button class="pc-btn pc-btn-install" id="pcInstallBtn" onclick="triggerPWAInstall()" title="Install MDM Helper for offline use">📲 Install App</button>
                 <button class="pc-btn" onclick="backupAllData()" title="Save all data to your computer">💾 Backup JSON</button>
                 <button class="pc-btn" onclick="document.getElementById('pcRestoreFile').click()" title="Restore from JSON file">📂 Restore</button>
                 <input type="file" id="pcRestoreFile" style="display:none" accept=".json" onchange="restoreAllData(event)">
@@ -830,7 +871,7 @@
                             <a href="https://instagram.com/not_your_ritam" target="_blank" class="link-item">📸 Instagram</a>
                             <a href="https://github.com/trixxexe" target="_blank" class="link-item">🐙 GitHub</a>
                         </div>
-                        <div class="counter-pill" style="margin-top:0;">👀 App Views: <span id="pc-view-count">...</span></div>
+                        <div class="counter-pill" style="margin-top:0;">👀 Global Views: <span id="pc-view-count">...</span></div>
                     </div>
                 </div>
 
@@ -960,15 +1001,113 @@
         document.getElementById('configBox').classList.toggle('open');
     }
 
-    // --- 3. LOAD SAVED DATA & COUNTER ---
+    // --- 3. LOAD SAVED DATA, GLOBAL VIEW COUNTER & PWA ---
+    let deferredInstallPrompt = null;
+
+    function setViewCountDisplay(val) {
+        let formatted = isNaN(Number(val)) ? val : Number(val).toLocaleString('en-IN');
+        let mobEl = document.getElementById('view-count');
+        let pcEl = document.getElementById('pc-view-count');
+        if (mobEl) mobEl.innerText = formatted;
+        if (pcEl) pcEl.innerText = formatted;
+    }
+
+    function loadGlobalViewCounter() {
+        let localViews = parseInt(localStorage.getItem('mdm_app_views') || '0', 10) + 1;
+        localStorage.setItem('mdm_app_views', String(localViews));
+        let cachedGlobal = localStorage.getItem('mdm_global_views_cache');
+        if (cachedGlobal) setViewCountDisplay(cachedGlobal);
+
+        if (!navigator.onLine) {
+            if (!cachedGlobal) setViewCountDisplay(localViews);
+            return;
+        }
+
+        let ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        let timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+
+        fetch('https://countapi.mileshilliard.com/api/v1/hit/trixxexe-mdm-helper-wb-2026', {
+            method: 'GET',
+            cache: 'no-store',
+            signal: ctrl ? ctrl.signal : undefined
+        })
+        .then(res => {
+            if (!res.ok) throw new Error('Counter HTTP ' + res.status);
+            return res.json();
+        })
+        .then(data => {
+            if (timer) clearTimeout(timer);
+            if (data && typeof data.value !== 'undefined') {
+                localStorage.setItem('mdm_global_views_cache', String(data.value));
+                setViewCountDisplay(data.value);
+            } else {
+                setViewCountDisplay(cachedGlobal || localViews);
+            }
+        })
+        .catch(() => {
+            if (timer) clearTimeout(timer);
+            setViewCountDisplay(cachedGlobal || localViews);
+        });
+    }
+
+    function updateNetworkBadge() {
+        let online = navigator.onLine;
+        ['mobNetStatus', 'pcNetStatus'].forEach(id => {
+            let el = document.getElementById(id);
+            if (!el) return;
+            el.classList.toggle('offline', !online);
+            el.innerText = online ? '🟢 Online • Offline Ready' : '🟠 Offline Mode (Saved Locally)';
+        });
+    }
+
+    function triggerPWAInstall() {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(() => {
+            deferredInstallPrompt = null;
+            let mobBtn = document.getElementById('mobInstallBtn');
+            let pcBtn = document.getElementById('pcInstallBtn');
+            if (mobBtn) mobBtn.style.display = 'none';
+            if (pcBtn) pcBtn.style.display = 'none';
+        }).catch(() => {});
+    }
+
+    function setupPWA() {
+        updateNetworkBadge();
+        window.addEventListener('online', () => {
+            updateNetworkBadge();
+            loadGlobalViewCounter();
+        });
+        window.addEventListener('offline', updateNetworkBadge);
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            let mobBtn = document.getElementById('mobInstallBtn');
+            let pcBtn = document.getElementById('pcInstallBtn');
+            if (mobBtn) mobBtn.style.display = 'block';
+            if (pcBtn) pcBtn.style.display = 'inline-flex';
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            let mobBtn = document.getElementById('mobInstallBtn');
+            let pcBtn = document.getElementById('pcInstallBtn');
+            if (mobBtn) mobBtn.style.display = 'none';
+            if (pcBtn) pcBtn.style.display = 'none';
+        });
+
+        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+    }
+
     window.onload = function() {
-        // Load View Count
-        let views = localStorage.getItem('mdm_app_views') || 0;
-        views = parseInt(views) + 1;
-        localStorage.setItem('mdm_app_views', views);
-        document.getElementById('view-count').innerText = views;
-        let pcViews = document.getElementById('pc-view-count');
-        if (pcViews) pcViews.innerText = views;
+        // Load Global View Count
+        loadGlobalViewCounter();
+
+        // Setup Offline PWA & Network Status
+        setupPWA();
 
         // Apply Modes
         applyMode(getActiveMode());

@@ -10,7 +10,10 @@
     <meta name="description" content="West Bengal Mid-Day Meal Form M for 5+PP Primary Schools (Bal Vatika, Class I–IV, and Class V) with auto utilization calculations and strict A4 printing.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://trixxexe.github.io/MDM-Helper-Tool/5ppform_m.html">
-    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#007AFF">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Form M (5+PP Mode) - Monthly Utilization | MDM Helper Tool WB">
     <meta property="og:description" content="5+PP Primary School Form M with Class V calculations and strict A4 print support.">
@@ -779,6 +782,11 @@
         saveData();
 
         alert(`✅ Imported successfully from 5+PP Form C!\n\n• Cooking Days: ${cookDays}\n• MDM Takers: ${grandMT}\n• Bal Vatika Rice: ${bvRice} kg | Cost: ₹${bvCost}\n• Class I-IV Rice: ${pRice} kg | Cost: ₹${pCost}\n• Class V Rice: ${vRice} kg | Cost: ₹${vCost}`);
+    }
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        window.addEventListener('load', function() {
+            navigator.serviceWorker.register('./sw.js').catch(function() {});
+        });
     }
 </script>
 </body>

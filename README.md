@@ -4,7 +4,7 @@
 > An automated, client-side data entry and official reporting helper tool designed to simplify monthly MDM paperwork for primary and upper primary teachers across West Bengal.
 
 [![GitHub Pages](https://img.shields.io/badge/Hosted_with-GitHub_Pages-blue?logo=github)](https://trixxexe.github.io/MDM-Helper-Tool/)
-[![Version](https://img.shields.io/badge/Release-v2.3.4-success)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Release-v2.4.0-success)](CHANGELOG.md)
 [![Paper Size](https://img.shields.io/badge/Print_Format-A4_Strict-red)](#printing-instructions)
 [![Copyright](https://img.shields.io/badge/Copyright-All_Rights_Reserved-orange)](#license--copyright)
 
