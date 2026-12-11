@@ -230,8 +230,9 @@
         /* Management Table (Untouched) */
         .mgmt-table td { height: 22px; }
 
-        /* Footer (Untouched) */
-        .footer { margin-top: auto; text-align: right; font-weight: bold; padding-top: 20px; }
+        /* Footer */
+        .footer { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; font-weight: bold; padding-top: 20px; }
+        .dev-watermark { text-align: left; font-family: 'Courier New', monospace; font-size: 10pt; font-weight: bold; margin: 0; text-transform: uppercase; position: relative; z-index: 10; }
 
         /* STRICT A4 PRINT RULES (100% PRESERVED) */
         @media print {
@@ -475,7 +476,8 @@
     </table>
 
     <div class="footer">
-        Signature of Headmaster / Headmistress
+        <div class="dev-watermark">Developed by Jyotirmoy Ghosh</div>
+        <div>Signature of Headmaster / Headmistress</div>
     </div>
 
 </div>

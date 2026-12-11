@@ -293,7 +293,7 @@
 
         /* General Styles (Untouched) */
         .watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.08; pointer-events: none; width: 70%; z-index: 0; }
-        .dev-watermark { text-align: right; font-family: 'Courier New', monospace; font-size: 10pt; font-weight: bold; margin-top: 5px; margin-right: 5px; text-transform: uppercase; position: relative; z-index: 10; }
+        .dev-watermark { text-align: left; font-family: 'Courier New', monospace; font-size: 10pt; font-weight: bold; margin: 0; text-transform: uppercase; position: relative; z-index: 10; }
         
         /* Inputs (Untouched) */
         input { border: none; background: rgba(255, 255, 0, 0.05); font-family: inherit; font-size: inherit; width: 100%; height: 100%; text-align: center; padding: 0; }
@@ -351,7 +351,7 @@
         .date-picker { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; z-index: 2; cursor: pointer; }
 
         .footer { font-size: 9pt; margin-top: auto; line-height: 1.3; position: relative; z-index: 1; }
-        .sig-block { margin-top: 20px; display: flex; justify-content: flex-end; }
+        .sig-block { margin-top: 20px; display: flex; justify-content: space-between; align-items: flex-end; }
         .sig-line { border-top: 1px solid #000; width: 200px; text-align: center; padding-top: 2px; }
 
         /* STRICT A4 PRINT RULES (100% PRESERVED) */
@@ -569,8 +569,7 @@
         <div class="field-row">For Upper Primary: Total CP: Class V <input class="line-input" style="width: 50px; flex: none;">, Total MT : <input class="line-input" style="width: 50px; flex: none;"></div>
         <div class="field-row" style="padding-left: 50px;">Total CP: Class VI-VIII <input class="line-input" style="width: 50px; flex: none;">, Total MT : <input class="line-input" style="width: 50px; flex: none;"></div>
         <div style="margin-top: 5px;">CP : Children Present. MT : Mid Day Meal taker.</div>
-        <div class="sig-block"><div class="sig-line">Signature of the HM/ HT with Seal</div></div>
-        <div class="dev-watermark">Developed by Jyotirmoy Ghosh</div>
+        <div class="sig-block"><div class="dev-watermark">Developed by Jyotirmoy Ghosh</div><div class="sig-line">Signature of the HM/ HT with Seal</div></div>
     </div>
 </div>
 
