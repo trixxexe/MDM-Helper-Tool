@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Jyotirmoy Ghosh (@trixxexe). All Rights Reserved. */
-const CACHE_NAME = 'mdm-helper-offline-v1';
+const CACHE_NAME = 'mdm-helper-offline-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,8 @@ const CORE_ASSETS = [
   './5ppform_m.html',
   './school_data.html',
   './5ppschool_data.html',
+  './terms.html',
+  './404.html',
   './logo.png',
   './icon-192.png',
   './icon-512.png',

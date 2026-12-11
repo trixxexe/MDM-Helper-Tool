@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.4.1] - 2026-12-11
+
+### 📜 Terms & Privacy Page + Custom 404 Page
+
+#### Added
+- **`terms.html`**: Added professional Terms of Use, 100% Local Privacy Policy (`localStorage` transparency), Official Government Non-Affiliation Disclaimer, and Copyright notice, linked from both Mobile & PC views in `index.html` and added to `sitemap.xml`.
+- **`404.html`**: Added custom glassmorphism 404 error page for GitHub Pages with subpath-safe recovery links to Dashboard, Form C, Form M, and School Data (`noindex, follow`).
+- **PWA Cache Update**: Added `terms.html` and `404.html` to `sw.js` (`mdm-helper-offline-v2`).
+
+---
+
 ## [2.4.0] - 2026-12-11
 
 ### 📲 Offline PWA & Real Global View Counter
