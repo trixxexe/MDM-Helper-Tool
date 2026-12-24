@@ -5,6 +5,7 @@
 
   const KEY_GEMINI = 'mdm_gemini_api_key';
   const KEY_PROXY = 'mdm_scan_proxy_url';
+  const KEY_MT_EQ_CP = 'mdm_voice_mt_eq_cp';
   const DEFAULT_PROXY_URL = ''; // Paste your deployed Cloudflare Worker URL (see worker/DEPLOY.md) for zero-setup scanning
   const MAX_ROWS = typeof rowCount !== 'undefined' ? rowCount : 26;
 
@@ -90,6 +91,24 @@
     16: 60, 60: 16, 17: 70, 70: 17, 18: 80, 80: 18, 19: 90, 90: 19
   };
 
+  function normalizeWordNumbers(text) {
+    let s = String(text || '').replace(/-/g, ' ');
+    // Compound tens + units: "twenty four" -> "24"
+    s = s.replace(
+      /\b(twenty|thirty|forty|fourty|fifty|sixty|seventy|eighty|ninety)\s+(one|won|wan|two|to|too|three|tree|free|sri|four|for|fore|phore|five|fife|six|seven|eight|ate|nine)\b/gi,
+      (_, ten, unit) => String(TENS_WORD[ten.toLowerCase()] + WORD_NUM[unit.toLowerCase()])
+    );
+    s = s.replace(
+      /\b(twenty|thirty|forty|fourty|fifty|sixty|seventy|eighty|ninety)\b/gi,
+      (m) => String(TENS_WORD[m.toLowerCase()])
+    );
+    s = s.replace(
+      /\b(zero|oh|nil|none|nought|blank|one|won|wan|two|to|too|three|tree|free|sri|four|for|fore|phore|five|fife|six|seven|eight|ate|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)\b/gi,
+      (m) => String(WORD_NUM[m.toLowerCase()])
+    );
+    return s;
+  }
+
   function parseSpokenInput(raw) {
     const cleaned = normalizeDigits(raw).toLowerCase().trim();
     if (!cleaned) return { kind: 'empty' };
@@ -100,30 +119,22 @@
     if (/\b(skip|next|pass)\b/.test(cleaned)) return { kind: 'cmd', cmd: 'skip' };
     if (/\b(same|repeat|ditto|yesterday)\b/.test(cleaned)) return { kind: 'cmd', cmd: 'same' };
 
-    // Direct numeric match first
-    const directNum = cleaned.match(/\b(\d{1,3})\b/);
-    if (directNum) {
-      return { kind: 'number', value: parseInt(directNum[1], 10), text: raw };
+    const withDigits = normalizeWordNumbers(cleaned);
+
+    // Pair of numbers in one breath: "22 20", "22/20", "22 slash 20", "22 and 20", "twenty two and twenty"
+    const pairMatch = withDigits.match(/\b(\d{1,3})\s*(?:\/|slash|and|,|\s+)\s*(\d{1,3})\b/i);
+    if (pairMatch) {
+      return {
+        kind: 'pair',
+        cp: parseInt(pairMatch[1], 10),
+        mt: parseInt(pairMatch[2], 10),
+        text: raw
+      };
     }
 
-    // Compound tens + units (e.g. "twenty four", "twenty-to")
-    let s = cleaned.replace(/-/g, ' ');
-    const tokens = s.split(/\s+/).filter(Boolean);
-    for (let i = 0; i < tokens.length; i++) {
-      const t = tokens[i].replace(/[^a-z]/g, '');
-      if (t in TENS_WORD) {
-        let val = TENS_WORD[t];
-        if (i + 1 < tokens.length) {
-          const u = tokens[i + 1].replace(/[^a-z]/g, '');
-          if (u in WORD_NUM && WORD_NUM[u] >= 1 && WORD_NUM[u] <= 9) {
-            val += WORD_NUM[u];
-          }
-        }
-        return { kind: 'number', value: val, text: raw };
-      }
-      if (t in WORD_NUM) {
-        return { kind: 'number', value: WORD_NUM[t], text: raw };
-      }
+    const directNum = withDigits.match(/\b(\d{1,3})\b/);
+    if (directNum) {
+      return { kind: 'number', value: parseInt(directNum[1], 10), text: raw };
     }
 
     return { kind: 'unknown', text: raw };
@@ -236,12 +247,17 @@
     return disp ? `Day ${String(row).padStart(2, '0')} (${disp}${suffix})` : `Day ${String(row).padStart(2, '0')}`;
   }
 
-  function getSameAsYesterdayVal(row, col, type) {
+  function getSameValueInfo(row, col, type) {
+    if (type === 'mt') {
+      const cpEl = getCellInput(row, col, 'cp');
+      const cpVal = cpEl ? cpEl.value.trim() : '';
+      if (cpVal !== '') return { val: cpVal, label: `= Same CP (${cpVal})` };
+    }
     for (let r = row - 1; r >= 1; r--) {
       const el = getCellInput(r, col, type);
-      if (el && el.value.trim() !== '') return el.value.trim();
+      if (el && el.value.trim() !== '') return { val: el.value.trim(), label: `= Same (${el.value.trim()})` };
     }
-    return '';
+    return { val: '', label: '= Same' };
   }
 
   function commitCellValue(row, col, type, valStr, syncMt) {
@@ -278,7 +294,7 @@
   const voiceState = {
     open: false,
     direction: 'row', // 'row' | 'col'
-    mtEqualsCp: true,
+    mtEqualsCp: localStorage.getItem(KEY_MT_EQ_CP) === '1',
     soundOn: true,
     lang: 'en-IN',
     queue: [],
@@ -366,7 +382,7 @@
     const enr = getEnrolled(cur.col);
     const el = getCellInput(cur.row, cur.col, cur.type);
     const existingVal = el ? el.value.trim() : '';
-    const sameVal = getSameAsYesterdayVal(cur.row, cur.col, cur.type);
+    const sameInfo = getSameValueInfo(cur.row, cur.col, cur.type);
 
     clearAllHighlights();
     if (el) {
@@ -394,15 +410,17 @@
     stageInput.value = voiceState.keypadBuf !== '' ? voiceState.keypadBuf : existingVal;
 
     const sameBtn = document.getElementById('maVcSameBtn');
-    sameBtn.textContent = sameVal !== '' ? `= Same (${sameVal})` : '= Same';
-    sameBtn.disabled = sameVal === '';
+    sameBtn.textContent = sameInfo.label;
+    sameBtn.disabled = sameInfo.val === '';
 
     document.getElementById('maDirRowBtn').classList.toggle('active', voiceState.direction === 'row');
     document.getElementById('maDirColBtn').classList.toggle('active', voiceState.direction === 'col');
     document.getElementById('maDirRowBtn').style.display = voiceState.amberMode ? 'none' : '';
     document.getElementById('maDirColBtn').style.display = voiceState.amberMode ? 'none' : '';
-    document.getElementById('maMtEqCpBtn').classList.toggle('active', voiceState.mtEqualsCp);
-    document.getElementById('maMtEqCpBtn').style.display = voiceState.amberMode ? 'none' : '';
+    const mtEqBtn = document.getElementById('maMtEqCpBtn');
+    mtEqBtn.classList.toggle('active', voiceState.mtEqualsCp);
+    mtEqBtn.textContent = voiceState.mtEqualsCp ? 'MT = CP: ON' : 'MT = CP: OFF';
+    mtEqBtn.style.display = voiceState.amberMode ? 'none' : '';
     document.getElementById('maSoundBtn').classList.toggle('active', voiceState.soundOn);
     document.getElementById('maSoundBtn').textContent = voiceState.soundOn ? '🔔 Sound ON' : '🔕 Muted';
 
@@ -529,12 +547,12 @@
         advanceVoice(1);
       } else if (parsed.cmd === 'same') {
         const cur = voiceState.queue[voiceState.idx];
-        const sv = cur ? getSameAsYesterdayVal(cur.row, cur.col, cur.type) : '';
-        if (sv !== '') {
-          handleNumericEntry(parseInt(sv, 10), true);
+        const info = cur ? getSameValueInfo(cur.row, cur.col, cur.type) : { val: '' };
+        if (info.val !== '') {
+          handleNumericEntry(parseInt(info.val, 10), true);
         } else {
           playCue('boop');
-          document.getElementById('maHeardLine').textContent = 'No previous day value to copy';
+          document.getElementById('maHeardLine').textContent = 'No value to copy';
         }
       } else if (parsed.cmd === 'holiday') {
         const cur = voiceState.queue[voiceState.idx];
@@ -550,6 +568,31 @@
           advanceVoice(1);
         }
       }
+      return;
+    }
+
+    if (parsed.kind === 'pair') {
+      const cur = voiceState.queue[voiceState.idx];
+      if (cur && cur.type === 'cp' && !voiceState.mtEqualsCp && !voiceState.amberMode) {
+        const enr = getEnrolled(cur.col);
+        if (enr && parsed.cp > enr) {
+          handleNumericEntry(parsed.cp, false);
+          return;
+        }
+        if (parsed.mt > parsed.cp) {
+          commitCellValue(cur.row, cur.col, 'cp', String(parsed.cp), false);
+          advanceVoice(1);
+          handleNumericEntry(parsed.mt, false);
+          return;
+        }
+        commitCellValue(cur.row, cur.col, 'cp', String(parsed.cp), false);
+        commitCellValue(cur.row, cur.col, 'mt', String(parsed.mt), false);
+        playCue('tick');
+        advanceVoice(2);
+        return;
+      }
+      // Fallback: treat first number as current entry
+      handleNumericEntry(parsed.cp, false);
       return;
     }
 
@@ -704,7 +747,7 @@ Target classes for this form: ${classDesc}.
 User layout hint: "${layoutMode}"${layoutMode === 'single_class' ? `, target class index = ${singleClassIdx}` : ''}.
 
 Rules:
-1. If the photo is an MDM summary sheet (rows = dates/days 1..31, columns = classes), extract each date row with CP (Children Present) and MT (Meal Takers if shown; if only one count column per class exists, set mtEqualCp = true and copy value to mt).
+1. If the photo is an MDM summary sheet (rows = dates/days 1..31, columns = classes), extract each date row with CP (Children Present) and MT (Meal Takers). IMPORTANT: CP and MT are often DIFFERENT (not every present child eats MDM) — read both columns independently whenever two numbers exist; only copy CP to MT if the register literally has one single number column per class.
 2. If the photo is a single-class register (rows = student names, columns = dates of month, bottom row = daily total present), read the daily total row for each date column and place into classIndex ${singleClassIdx}.
 3. If any digit is smudged, crossed-out, faint, or ambiguous (e.g. 13 vs 18, 15 vs 50), set confidence to "low" and list realistic alternative integers in "alt": [..]. Otherwise set confidence to "high" and "alt": [].
 4. Skip Sundays or blank/holiday dates unless a numeric attendance is written.
@@ -1218,7 +1261,7 @@ Return ONLY valid JSON matching:
                 <span id="maMicLabel">Listening…</span>
               </button>
             </div>
-            <div class="ma-heard-line" id="maHeardLine">Say a number, or "same", "skip", "holiday", "back", "stop"</div>
+            <div class="ma-heard-line" id="maHeardLine">Say one number (e.g. "22") or pair ("22 20"), "same", "skip", "holiday", "back", "stop"</div>
 
             <div class="ma-guardrail" id="maGuardrail">
               <div class="ma-guardrail-msg" id="maGuardMsg"></div>
@@ -1404,12 +1447,16 @@ Return ONLY valid JSON matching:
     document.getElementById('maVcSkipBtn').onclick = () => advanceVoice(1);
     document.getElementById('maVcSameBtn').onclick = () => {
       const cur = voiceState.queue[voiceState.idx];
-      const sv = cur ? getSameAsYesterdayVal(cur.row, cur.col, cur.type) : '';
-      if (sv !== '') handleNumericEntry(parseInt(sv, 10), true);
+      const info = cur ? getSameValueInfo(cur.row, cur.col, cur.type) : { val: '' };
+      if (info.val !== '') handleNumericEntry(parseInt(info.val, 10), true);
     };
     document.getElementById('maDirRowBtn').onclick = () => { voiceState.direction = 'row'; rebuildVoiceDirectionKeepPos(); };
     document.getElementById('maDirColBtn').onclick = () => { voiceState.direction = 'col'; rebuildVoiceDirectionKeepPos(); };
-    document.getElementById('maMtEqCpBtn').onclick = () => { voiceState.mtEqualsCp = !voiceState.mtEqualsCp; rebuildVoiceDirectionKeepPos(); };
+    document.getElementById('maMtEqCpBtn').onclick = () => {
+      voiceState.mtEqualsCp = !voiceState.mtEqualsCp;
+      localStorage.setItem(KEY_MT_EQ_CP, voiceState.mtEqualsCp ? '1' : '0');
+      rebuildVoiceDirectionKeepPos();
+    };
     document.getElementById('maSoundBtn').onclick = () => { voiceState.soundOn = !voiceState.soundOn; renderVoiceCard(); };
     document.getElementById('maVoiceLang').onchange = (e) => {
       voiceState.lang = e.target.value;
