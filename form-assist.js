@@ -908,7 +908,13 @@ Return ONLY valid JSON matching:
       const parsed = JSON.parse(cleanedJson);
       mapAndAuditExtracted(parsed);
     } catch (err) {
-      alert('❌ Scan failed: ' + err.message);
+      const msg = String(err && err.message ? err.message : err);
+      if (/API_KEY|API key|401|403|quota|429|RESOURCE_EXHAUSTED/i.test(msg)) {
+        document.getElementById('maScanSetupBar').classList.add('open');
+        alert('⚠️ AI Key / Quota Issue:\n' + msg + '\n\nCheck your free Google key in AI Setup above, or use 🗣️ Guided Voice (always free & unlimited offline!).');
+      } else {
+        alert('❌ Scan failed: ' + msg);
+      }
     } finally {
       scanState.busy = false;
       runBtn.disabled = scanState.photos.length === 0;
@@ -1262,13 +1268,25 @@ Return ONLY valid JSON matching:
           </div>
           <div class="ma-scan-body">
             <div class="ma-scan-setup-bar" id="maScanSetupBar">
-              <div style="font-weight:700; color:#312e81; margin-bottom:4px;" id="maSetupStatus">AI Vision Connection (Stored locally on your device only)</div>
-              <label style="font-size:11.5px; font-weight:600; color:#4338ca;">Worker Proxy URL (Zero-setup Cloudflare Worker):</label>
-              <input type="text" id="maProxyUrlIn" placeholder="https://mdm-helper-scan-proxy.yourname.workers.dev">
-              <label style="font-size:11.5px; font-weight:600; color:#4338ca; display:block; margin-top:8px;">Or Free Personal Gemini API Key (Google AI Studio):</label>
-              <input type="password" id="maGeminiKeyIn" placeholder="AIza...">
-              <div style="margin-top:8px; display:flex; justify-content:flex-end;">
-                <button type="button" class="ma-btn ma-btn-primary" id="maSaveKeyBtn">Save Setup</button>
+              <div style="font-weight:800; color:#312e81; font-size:13px;" id="maSetupStatus">🔑 1-Time Free Setup (Uses Your Own Gmail — ₹0 Cost)</div>
+              <div class="ma-setup-steps">
+                <div><b>Step 1:</b> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="ma-setup-link">🔑 Get Free Google Key ↗</a> <span style="color:#475569;">(Sign in with Gmail)</span></div>
+                <div><b>Step 2:</b> Tap <b>Create API key</b> → <b>Copy</b>.</div>
+                <div><b>Step 3:</b> Paste once below <span style="color:#475569;">(saved privately only on your device)</span>:</div>
+              </div>
+              <div class="ma-setup-row">
+                <input type="password" id="maGeminiKeyIn" placeholder="Paste AIza... key here">
+                <button type="button" class="ma-btn ma-btn-primary" id="maSaveKeyBtn" style="flex:none;">✅ Save Key</button>
+              </div>
+              <details class="ma-setup-adv">
+                <summary>Advanced: Custom Proxy URL (optional)</summary>
+                <div style="margin-top:6px;">
+                  <input type="text" id="maProxyUrlIn" placeholder="https://mdm-helper-scan-proxy.yourname.workers.dev">
+                </div>
+              </details>
+              <div class="ma-setup-alt-voice">
+                <span>No key or weak internet? <b>Guided Voice</b> needs zero setup!</span>
+                <button type="button" class="ma-btn ma-btn-success" id="maSwitchToVoiceBtn" style="padding:6px 11px; font-size:12px;">🗣️ Use Guided Voice</button>
               </div>
             </div>
 
@@ -1359,11 +1377,11 @@ Return ONLY valid JSON matching:
     if (ep.source === 'builtin-proxy') {
       st.textContent = '✅ Public AI Proxy Active (Zero key needed — override below if desired)';
     } else if (ep.source === 'custom-proxy') {
-      st.textContent = '✅ Custom Worker Proxy Active (Stored locally on your device)';
+      st.textContent = '✅ Custom Worker Proxy Saved (Stored privately on your device)';
     } else if (ep.source === 'api-key') {
-      st.textContent = '✅ Personal Gemini API Key Saved (Stored locally on your device)';
+      st.textContent = '✅ Your Free Google Key is Saved (Stored privately on your device)';
     } else {
-      st.textContent = 'AI Vision Setup (Paste Cloudflare Worker URL or free Gemini API key)';
+      st.textContent = '🔑 1-Time Free Setup (Uses Your Own Gmail — ₹0 Cost)';
     }
   }
 
@@ -1372,6 +1390,9 @@ Return ONLY valid JSON matching:
     document.getElementById('maGeminiKeyIn').value = localStorage.getItem(KEY_GEMINI) || '';
     document.getElementById('maProxyUrlIn').value = localStorage.getItem(KEY_PROXY) || '';
     updateSetupStatusText();
+    // Auto-show the simple 3-step guide only when no key/proxy is configured yet
+    const ep = getScanEndpoint();
+    document.getElementById('maScanSetupBar').classList.toggle('open', ep.source === 'none');
     document.getElementById('maScanOverlay').classList.add('open');
   }
 
@@ -1457,7 +1478,12 @@ Return ONLY valid JSON matching:
       localStorage.setItem(KEY_PROXY, document.getElementById('maProxyUrlIn').value.trim());
       updateSetupStatusText();
       document.getElementById('maScanSetupBar').classList.remove('open');
-      showToast('🔑 AI Scan settings saved locally');
+      showToast('🔑 AI Scan key saved privately on your device');
+    };
+    document.getElementById('maSwitchToVoiceBtn').onclick = () => {
+      document.getElementById('maScanOverlay').classList.remove('open');
+      scanState.open = false;
+      openGuidedVoice();
     };
     document.getElementById('maCameraIn').onchange = (e) => { addScanFiles(e.target.files); e.target.value = ''; };
     document.getElementById('maFileIn').onchange = (e) => { addScanFiles(e.target.files); e.target.value = ''; };
