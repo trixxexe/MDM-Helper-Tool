@@ -4,7 +4,7 @@
 > An automated, client-side data entry and official reporting helper tool designed to simplify monthly MDM paperwork for primary and upper primary teachers across West Bengal.
 
 [![GitHub Pages](https://img.shields.io/badge/Hosted_with-GitHub_Pages-blue?logo=github)](https://trixxexe.github.io/MDM-Helper-Tool/)
-[![Version](https://img.shields.io/badge/Release-v2.4.1-success)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Release-v2.5.0-success)](CHANGELOG.md)
 [![Paper Size](https://img.shields.io/badge/Print_Format-A4_Strict-red)](#printing-instructions)
 [![Copyright](https://img.shields.io/badge/Copyright-All_Rights_Reserved-orange)](#license--copyright)
 
@@ -47,6 +47,7 @@ This tool was created by **Jyotirmoy Ghosh**, a student of **Class X** at **Labp
 - **⌨️ Excel-Style Navigation**: Navigate vertically through the 26 rows with `Enter` / `ArrowDown` and `Shift+Enter` / `ArrowUp`.
 - **🔢 Box Auto-Advance & Paste**: Type digits sequentially in 11-digit DISE code and 16-digit Account boxes with automatic cursor advance, backspace navigation, and full-number clipboard pasting.
 - **🔄 One-Click Cross-Form Sync**: Form C automatically computes total cooking days, meal takers, and utilized rice/cost, and transfers them into Form M and School Monthly Data with one click.
+- **🗣️ Guided Voice Fill & 📸 AI Register Scan (Form C / 5+PP Form C)**: Dictate attendance one number at a time hands-free (with `-teen`/`-ty` Enrollment Guardrail and offline keypad) or snap a photo of a paper register to auto-fill with amber uncertainty review & 1-click Undo (`form-assist.js`, `worker/`).
 - **💾 Local Backup & Restore**: Download all data as a timestamped `.json` file and restore it on any computer without data loss.
 
 ---

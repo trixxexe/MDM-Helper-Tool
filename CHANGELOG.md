@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.5.0] - 2026-12-24
+
+### 🗣️ Guided Voice Fill & 📸 AI Paper Register Scan
+
+#### Added
+- **Guided "One Number at a Time" Voice & Touch Keypad (`form-assist.js`, `form-assist.css`)**:
+  - Works 100% free and offline on both Mobile & PC (`form_c.html` and `5ppform_c.html`) inside a non-intrusive overlay outside the strict A4 `.page`.
+  - Supports **Row by row** and **Column by column** navigation, **`MT = CP`** single-number toggle, Web Audio *tick*/*boop* cues, `en-IN`/`bn-IN`/`hi-IN` mic support, touch keypad fallback, and 5 spoken commands (`"same"`, `"skip"`, `"holiday"`, `"back"`, `"stop"`).
+  - **Enrollment Guardrail**: Reads enrolled student boxes (`enbv`–`env`) and catches common `-teen` vs `-ty` speech mix-ups (`50` vs `15`) with a one-tap confirmation chip, plus Bengali/Devanagari digit (`১২` → `12`) and phonetic homophone normalization.
+- **📸 Scan Paper Register Photo (AI Vision + Confidence Review)**:
+  - Supports multi-photo mobile camera (`capture="environment"`) and PC drag-and-drop for both MDM summary sheets and single-class attendance registers, with client-side canvas resize (`1600px`) and contrast boost.
+  - Parses Bengali (`০–৯`) and English (`0–9`) handwritten numerals, runs statistical outlier and `MT > CP` / `CP > Enrolled` sanity checks, highlights uncertain cells **amber** with 1-tap alternative guesses, bridges directly into **`🗣️ Fix Amber with Voice`**, and supports **1-Click Undo**.
+- **Zero-Setup Cloudflare Worker Proxy (`worker/worker.js`, `worker/wrangler.toml`, `worker/DEPLOY.md`)**:
+  - Added stateless, in-memory Gemini Vision proxy template locked to `https://trixxexe.github.io` (with per-IP rate limiting) plus `DEFAULT_PROXY_URL` & **⚙️ AI Setup** configuration in `form-assist.js`.
+- **PWA Cache Update (`sw.js`)**: Cached `form-assist.css` and `form-assist.js` under `mdm-helper-offline-v8`.
+
+#### Changed
+- **Developer Watermark Alignment**: Moved `DEVELOPED BY JYOTIRMOY GHOSH` to the bottom-left opposite the HM/HT signature in `form_c.html`, `5ppform_c.html`, `school_data.html`, and `5ppschool_data.html`, and centered cleanly below the signature row in `form_m.html` and `5ppform_m.html`.
+
+---
+
 ## [2.4.1] - 2026-12-11
 
 ### 📜 Terms & Privacy Page + Custom 404 Page
