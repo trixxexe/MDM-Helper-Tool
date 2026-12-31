@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.6.0] - 2026-12-31
+
+### ✨ Liquid Glass UI, Dark Mode, Animated Onboarding & Form Alignments
+
+#### Added
+- **Animated Onboarding Setup & Tutorial (`onboarding.css`, `onboarding.js`, `index.html`)**:
+  - Added a 5-slide liquid glass onboarding & interactive quick-setup wizard that auto-launches on first visit and can be reopened anytime via the **`📖 Tutorial`** buttons on Mobile & PC.
+  - Includes live School & Month quick setup, live **5+PP / Curved / Dark Mode** toggles, 60-second Form C Voice & Scan walkthrough, and A4 Print/Backup checklist.
+- **Persistent Dark Mode Toggle (`index.html`)**:
+  - Added synced **`🌙 Dark` / `☀️ Light`** buttons (`#mobDarkBtn`, `#pcDarkBtn`) persisted in `localStorage` (`mdm_dark_mode`) with obsidian liquid glass styling.
+- **Sub-Division in Common Data Setup (`index.html`)**:
+  - Added `#g_subdiv` (Mobile) and `#pc_subdiv` (PC) wired directly into `c_subdiv` (Form C / 5+PP Form C) and `u_subdiv` (Form M / 5+PP Form M).
+
+#### Changed
+- **Liquid Glass & Apple 3D Card Levitation (`index.html`)**:
+  - Upgraded frosted blur (`28px`), specular borders, multi-tone mesh + dot-matrix background, and smooth `scale(1.01)` / `cubic-bezier(0, 0, 0.5, 1)` hover levitation across all dashboard cards.
+- **Guided Voice & AI Scan Refinements (`form-assist.js`, `form-assist.css`)**:
+  - Made **CP & MT separate by default (`MT = CP: OFF`)** with spoken pair support (`"22 20"`), smart **`= Same CP`** shortcut on MT, and a 3-step free personal Gemini API key guide inside **📸 Scan**.
+- **Form M & School Data Class Labels (`form_m.html`, `5ppform_m.html`, `school_data.html`, `5ppschool_data.html`, `5ppform_c.html`, `index.html`)**:
+  - Updated standard Form M & School Monthly Data labels to **Class I–IV** (`Class I to IV`).
+  - Removed separate Class V rows from `5ppform_m.html` & `5ppschool_data.html` and combined Class I–IV + Class V into **Class I–V** (`Class I to V`) across display, calculations, and 5+PP sync.
+- **Developer Bio & Links (`index.html`, `terms.html`)**:
+  - Updated developer bio and updated Instagram links to `@ritam.zip`.
+- **PWA Cache (`sw.js`)**: Cached `onboarding.css` and `onboarding.js` under `mdm-helper-offline-v18`.
+
+---
+
 ## [2.5.0] - 2026-12-24
 
 ### 🗣️ Guided Voice Fill & 📸 AI Paper Register Scan
