@@ -390,8 +390,7 @@
         </thead>
         <tbody>
             <tr><td class="label-col">Bal Vatika:</td><td><input type="number" id="rice_bv_open" oninput="calcRice()"></td><td><input type="number" id="rice_bv_recv" oninput="calcRice()"></td><td><input type="number" id="rice_bv_util" oninput="calcRice()"></td><td><input type="number" id="rice_bv_close" class="readonly" readonly></td></tr>
-            <tr><td class="label-col">Class I-IV:</td><td><input type="number" id="rice_iv_open" oninput="calcRice()"></td><td><input type="number" id="rice_iv_recv" oninput="calcRice()"></td><td><input type="number" id="rice_iv_util" oninput="calcRice()"></td><td><input type="number" id="rice_iv_close" class="readonly" readonly></td></tr>
-            <tr><td class="label-col">Class V:</td><td><input type="number" id="rice_v_open" oninput="calcRice()"></td><td><input type="number" id="rice_v_recv" oninput="calcRice()"></td><td><input type="number" id="rice_v_util" oninput="calcRice()"></td><td><input type="number" id="rice_v_close" class="readonly" readonly></td></tr>
+            <tr><td class="label-col">Class I-V:</td><td><input type="number" id="rice_iv_open" oninput="calcRice()"></td><td><input type="number" id="rice_iv_recv" oninput="calcRice()"></td><td><input type="number" id="rice_iv_util" oninput="calcRice()"></td><td><input type="number" id="rice_iv_close" class="readonly" readonly></td></tr>
         </tbody>
     </table>
 
@@ -402,8 +401,7 @@
         </thead>
         <tbody>
             <tr><td class="label-col">Bal Vatika:</td><td><input type="number" id="cost_bv_open" oninput="calcCost()"></td><td><input type="number" id="cost_bv_recv" oninput="calcCost()"></td><td><input type="number" id="cost_bv_util" oninput="calcCost()"></td><td><input type="number" id="cost_bv_close" class="readonly" readonly></td></tr>
-            <tr><td class="label-col">Class I-IV:</td><td><input type="number" id="cost_iv_open" oninput="calcCost()"></td><td><input type="number" id="cost_iv_recv" oninput="calcCost()"></td><td><input type="number" id="cost_iv_util" oninput="calcCost()"></td><td><input type="number" id="cost_iv_close" class="readonly" readonly></td></tr>
-            <tr><td class="label-col">Class V:</td><td><input type="number" id="cost_v_open" oninput="calcCost()"></td><td><input type="number" id="cost_v_recv" oninput="calcCost()"></td><td><input type="number" id="cost_v_util" oninput="calcCost()"></td><td><input type="number" id="cost_v_close" class="readonly" readonly></td></tr>
+            <tr><td class="label-col">Class I-V:</td><td><input type="number" id="cost_iv_open" oninput="calcCost()"></td><td><input type="number" id="cost_iv_recv" oninput="calcCost()"></td><td><input type="number" id="cost_iv_util" oninput="calcCost()"></td><td><input type="number" id="cost_iv_close" class="readonly" readonly></td></tr>
         </tbody>
     </table>
 
@@ -631,9 +629,9 @@
         }
     }
 
-    // --- 5. CALCULATIONS (Bal Vatika, Class I-IV, Class V) ---
+    // --- 5. CALCULATIONS (Bal Vatika, Class I-V) ---
     function calcRice() {
-        ['bv', 'iv', 'v'].forEach(g => {
+        ['bv', 'iv'].forEach(g => {
             let o = parseFloat(document.getElementById(`rice_${g}_open`).value)||0;
             let r = parseFloat(document.getElementById(`rice_${g}_recv`).value)||0;
             let u = parseFloat(document.getElementById(`rice_${g}_util`).value)||0;
@@ -642,7 +640,7 @@
         saveData();
     }
     function calcCost() {
-        ['bv', 'iv', 'v'].forEach(g => {
+        ['bv', 'iv'].forEach(g => {
             let o = parseFloat(document.getElementById(`cost_${g}_open`).value)||0;
             let r = parseFloat(document.getElementById(`cost_${g}_recv`).value)||0;
             let u = parseFloat(document.getElementById(`cost_${g}_util`).value)||0;
@@ -768,20 +766,21 @@
             vCost = (vMT * costRate).toFixed(2);
         }
 
+        let totalIvRice = ((parseFloat(pRice) || 0) + (parseFloat(vRice) || 0)).toFixed(2);
+        let totalIvCost = ((parseFloat(pCost) || 0) + (parseFloat(vCost) || 0)).toFixed(2);
+
         document.getElementById('u_cook_days').value = cookDays || '';
         document.getElementById('u_mdm_takers').value = grandMT || '';
         document.getElementById('rice_bv_util').value = bvRice;
-        document.getElementById('rice_iv_util').value = pRice;
-        document.getElementById('rice_v_util').value = vRice;
+        document.getElementById('rice_iv_util').value = totalIvRice;
         document.getElementById('cost_bv_util').value = bvCost;
-        document.getElementById('cost_iv_util').value = pCost;
-        document.getElementById('cost_v_util').value = vCost;
+        document.getElementById('cost_iv_util').value = totalIvCost;
 
         calcRice();
         calcCost();
         saveData();
 
-        alert(`✅ Imported successfully from 5+PP Form C!\n\n• Cooking Days: ${cookDays}\n• MDM Takers: ${grandMT}\n• Bal Vatika Rice: ${bvRice} kg | Cost: ₹${bvCost}\n• Class I-IV Rice: ${pRice} kg | Cost: ₹${pCost}\n• Class V Rice: ${vRice} kg | Cost: ₹${vCost}`);
+        alert(`✅ Imported successfully from 5+PP Form C!\n\n• Cooking Days: ${cookDays}\n• MDM Takers: ${grandMT}\n• Bal Vatika Rice: ${bvRice} kg | Cost: ₹${bvCost}\n• Class I-V Rice: ${totalIvRice} kg | Cost: ₹${totalIvCost}`);
     }
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         window.addEventListener('load', function() {

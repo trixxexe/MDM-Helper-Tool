@@ -597,13 +597,15 @@
                 
                 <div style="display:flex; gap:8px;">
                     <div style="flex:1;"><div class="inp-label">District</div><input id="g_dist" class="inp-field" placeholder="District" style="text-transform:uppercase;"></div>
-                    <div style="flex:1;"><div class="inp-label">Block</div><input id="g_block" class="inp-field" placeholder="Block" style="text-transform:uppercase;"></div>
+                    <div style="flex:1;"><div class="inp-label">Sub-Division</div><input id="g_subdiv" class="inp-field" placeholder="Sub-Division" style="text-transform:uppercase;"></div>
                 </div>
 
                 <div style="display:flex; gap:8px;">
+                    <div style="flex:1;"><div class="inp-label">Block</div><input id="g_block" class="inp-field" placeholder="Block" style="text-transform:uppercase;"></div>
                     <div style="flex:1;"><div class="inp-label">GP / Ward</div><input id="g_gp" class="inp-field" placeholder="GP Name" style="text-transform:uppercase;"></div>
-                    <div style="flex:1;"><div class="inp-label">DISE Code</div><input id="g_dise" class="inp-field" placeholder="11 Digits" maxlength="11"></div>
                 </div>
+
+                <div><div class="inp-label">DISE Code</div><input id="g_dise" class="inp-field" placeholder="11 Digits" maxlength="11"></div>
 
                 <button class="save-btn" onclick="applyGlobalConfig()">✅ SAVE & APPLY</button>
             </div>
@@ -723,14 +725,20 @@
                             <input id="pc_dist" class="inp-field" placeholder="BIRBHUM" style="text-transform:uppercase;">
                         </div>
                         <div style="flex:1;">
-                            <div class="inp-label">Block</div>
-                            <input id="pc_block" class="inp-field" placeholder="LABPUR" style="text-transform:uppercase;">
+                            <div class="inp-label">Sub-Division</div>
+                            <input id="pc_subdiv" class="inp-field" placeholder="BOLPUR" style="text-transform:uppercase;">
                         </div>
                     </div>
 
-                    <div>
-                        <div class="inp-label">GP / Ward</div>
-                        <input id="pc_gp" class="inp-field" placeholder="GRAM PANCHAYAT" style="text-transform:uppercase;">
+                    <div style="display:flex; gap:8px;">
+                        <div style="flex:1;">
+                            <div class="inp-label">Block</div>
+                            <input id="pc_block" class="inp-field" placeholder="LABPUR" style="text-transform:uppercase;">
+                        </div>
+                        <div style="flex:1;">
+                            <div class="inp-label">GP / Ward</div>
+                            <input id="pc_gp" class="inp-field" placeholder="GRAM PANCHAYAT" style="text-transform:uppercase;">
+                        </div>
                     </div>
 
                     <button class="save-btn" onclick="applyGlobalConfigFromPC()">
@@ -1129,6 +1137,7 @@
         if(document.getElementById('g_year')) document.getElementById('g_year').value = cfg.year || '';
         if(document.getElementById('g_school')) document.getElementById('g_school').value = cfg.school || '';
         if(document.getElementById('g_dist')) document.getElementById('g_dist').value = cfg.dist || '';
+        if(document.getElementById('g_subdiv')) document.getElementById('g_subdiv').value = cfg.subdiv || '';
         if(document.getElementById('g_block')) document.getElementById('g_block').value = cfg.block || '';
         if(document.getElementById('g_gp')) document.getElementById('g_gp').value = cfg.gp || '';
         if(document.getElementById('g_dise')) document.getElementById('g_dise').value = cfg.dise || '';
@@ -1138,6 +1147,7 @@
         if(document.getElementById('pc_year')) document.getElementById('pc_year').value = cfg.year || '';
         if(document.getElementById('pc_school')) document.getElementById('pc_school').value = cfg.school || '';
         if(document.getElementById('pc_dist')) document.getElementById('pc_dist').value = cfg.dist || '';
+        if(document.getElementById('pc_subdiv')) document.getElementById('pc_subdiv').value = cfg.subdiv || '';
         if(document.getElementById('pc_block')) document.getElementById('pc_block').value = cfg.block || '';
         if(document.getElementById('pc_gp')) document.getElementById('pc_gp').value = cfg.gp || '';
         if(document.getElementById('pc_dise')) document.getElementById('pc_dise').value = cfg.dise || '';
@@ -1155,6 +1165,7 @@
             year: document.getElementById('g_year').value,
             school: document.getElementById('g_school').value.toUpperCase(),
             dist: document.getElementById('g_dist').value.toUpperCase(),
+            subdiv: document.getElementById('g_subdiv').value.toUpperCase(),
             block: document.getElementById('g_block').value.toUpperCase(),
             gp: document.getElementById('g_gp').value.toUpperCase(),
             dise: document.getElementById('g_dise').value
@@ -1170,6 +1181,7 @@
             year: document.getElementById('pc_year').value,
             school: document.getElementById('pc_school').value.toUpperCase(),
             dist: document.getElementById('pc_dist').value.toUpperCase(),
+            subdiv: document.getElementById('pc_subdiv').value.toUpperCase(),
             block: document.getElementById('pc_block').value.toUpperCase(),
             gp: document.getElementById('pc_gp').value.toUpperCase(),
             dise: document.getElementById('pc_dise').value
@@ -1186,6 +1198,7 @@
             let cData = JSON.parse(localStorage.getItem(key)) || {};
             cData['c_month'] = cfg.month; cData['c_year'] = cfg.year;
             cData['c_school'] = cfg.school; cData['c_dist'] = cfg.dist;
+            cData['c_subdiv'] = cfg.subdiv || '';
             cData['c_block'] = cfg.block; cData['c_gp'] = cfg.gp;
             if(cfg.dise) { for(let i=0; i<cfg.dise.length; i++) cData['dise_'+(i+1)] = cfg.dise[i]; }
             localStorage.setItem(key, JSON.stringify(cData));
@@ -1196,6 +1209,7 @@
             let mData = JSON.parse(localStorage.getItem(key)) || {};
             mData['u_month'] = cfg.month; mData['u_year'] = cfg.year;
             mData['u_school'] = cfg.school; mData['u_dist'] = cfg.dist;
+            mData['u_subdiv'] = cfg.subdiv || '';
             mData['u_block'] = cfg.block; mData['u_gp'] = cfg.gp;
             if(cfg.dise) { for(let i=0; i<cfg.dise.length; i++) mData['dise_'+(i+1)] = cfg.dise[i]; }
             localStorage.setItem(key, JSON.stringify(mData));
@@ -1300,13 +1314,9 @@
         mData['u_cook_days'] = cookDays || '';
         mData['u_mdm_takers'] = grandMT || '';
         mData['rice_bv_util'] = bvRice;
-        mData['rice_iv_util'] = pRice;
+        mData['rice_iv_util'] = use5pp ? ((parseFloat(pRice) || 0) + (parseFloat(vRice) || 0)).toFixed(2) : pRice;
         mData['cost_bv_util'] = bvCost;
-        mData['cost_iv_util'] = pCost;
-        if (use5pp) {
-            mData['rice_v_util'] = vRice;
-            mData['cost_v_util'] = vCost;
-        }
+        mData['cost_iv_util'] = use5pp ? ((parseFloat(pCost) || 0) + (parseFloat(vCost) || 0)).toFixed(2) : pCost;
         localStorage.setItem(mKey, JSON.stringify(mData));
 
         // Update School Data

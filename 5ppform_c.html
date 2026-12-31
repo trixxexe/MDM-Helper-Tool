@@ -1123,16 +1123,14 @@
         let pCost = pCostVal.toFixed(2);
         let vCost = vCostVal.toFixed(2);
 
-        // 5+PP Form M Injection
+        // 5+PP Form M Injection (Bal Vatika + combined Class I-V)
         let mData = JSON.parse(localStorage.getItem(FORM_M_KEY)) || {};
         mData['u_cook_days'] = cookDays || '';
         mData['u_mdm_takers'] = grandMT || '';
         mData['rice_bv_util'] = bvRice;
-        mData['rice_iv_util'] = pRice;
-        mData['rice_v_util'] = vRice;
+        mData['rice_iv_util'] = (pRiceVal + vRiceVal).toFixed(2);
         mData['cost_bv_util'] = bvCost;
-        mData['cost_iv_util'] = pCost;
-        mData['cost_v_util'] = vCost;
+        mData['cost_iv_util'] = (pCostVal + vCostVal).toFixed(2);
         localStorage.setItem(FORM_M_KEY, JSON.stringify(mData));
 
         // 5+PP School Data Injection
