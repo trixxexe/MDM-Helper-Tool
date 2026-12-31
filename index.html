@@ -737,6 +737,7 @@
         }
         body.dark-mode .pc-card-header { border-bottom-color: rgba(255, 255, 255, 0.1); }
     </style>
+    <link rel="stylesheet" href="onboarding.css">
 </head>
 <body class="mode-mobile">
 
@@ -1533,16 +1534,11 @@
         let sData = JSON.parse(localStorage.getItem(sKey)) || {};
         sData['s_days_served'] = cookDays || '';
         sData['s_meals_bv'] = bvMT || '';
-        sData['s_meals_iv'] = pMT || '';
+        sData['s_meals_iv'] = (use5pp ? (pMT + vMT) : pMT) || '';
         sData['ri_bv_ex'] = bvRice;
-        sData['ri_iv_ex'] = pRice;
+        sData['ri_iv_ex'] = use5pp ? ((parseFloat(pRice) || 0) + (parseFloat(vRice) || 0)).toFixed(2) : pRice;
         sData['cc_bv_ex'] = bvCost;
-        sData['cc_iv_ex'] = pCost;
-        if (use5pp) {
-            sData['s_meals_v'] = vMT || '';
-            sData['ri_v_ex'] = vRice;
-            sData['cc_v_ex'] = vCost;
-        }
+        sData['cc_iv_ex'] = use5pp ? ((parseFloat(pCost) || 0) + (parseFloat(vCost) || 0)).toFixed(2) : pCost;
         localStorage.setItem(sKey, JSON.stringify(sData));
 
         updateFormStatusChips();
@@ -1617,6 +1613,6 @@
         }
     }
 </script>
-
+<script src="onboarding.js"></script>
 </body>
 </html>

@@ -1133,18 +1133,15 @@
         mData['cost_iv_util'] = (pCostVal + vCostVal).toFixed(2);
         localStorage.setItem(FORM_M_KEY, JSON.stringify(mData));
 
-        // 5+PP School Data Injection
+        // 5+PP School Data Injection (Bal Vatika + combined Class I-V)
         let sData = JSON.parse(localStorage.getItem(SCHOOL_KEY)) || {};
         sData['s_days_served'] = cookDays || '';
         sData['s_meals_bv'] = bvMT || '';
-        sData['s_meals_iv'] = pMT || '';
-        sData['s_meals_v'] = vMT || '';
+        sData['s_meals_iv'] = (pMT + vMT) || '';
         sData['ri_bv_ex'] = bvRice;
-        sData['ri_iv_ex'] = pRice;
-        sData['ri_v_ex'] = vRice;
+        sData['ri_iv_ex'] = (pRiceVal + vRiceVal).toFixed(2);
         sData['cc_bv_ex'] = bvCost;
-        sData['cc_iv_ex'] = pCost;
-        sData['cc_v_ex'] = vCost;
+        sData['cc_iv_ex'] = (pCostVal + vCostVal).toFixed(2);
         localStorage.setItem(SCHOOL_KEY, JSON.stringify(sData));
 
         alert(`✅ Synced with 5+PP Form M & School Data!\n\n• Days Served: ${cookDays}\n• Total Meal Takers: ${grandMT}\n• Bal Vatika Meals: ${bvMT}\n• Class I–IV Meals: ${pMT}\n• Class V Meals: ${vMT}\n• Rice Utilized: ${grandRice} kg\n• Cooking Cost: ₹${grandCost}\n\nAll figures transferred successfully.`);

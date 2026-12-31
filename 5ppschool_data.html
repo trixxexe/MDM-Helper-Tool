@@ -340,12 +340,8 @@
                 <td colspan="3"><input type="number" id="s_meals_bv"></td>
             </tr>
             <tr>
-                <td class="label-col">Total Meals Served of Class I to IV during the Month</td>
+                <td class="label-col">Total Meals Served of Class I to V during the Month</td>
                 <td colspan="3"><input type="number" id="s_meals_iv"></td>
-            </tr>
-            <tr>
-                <td class="label-col">Total Meals Served of Class V during the Month</td>
-                <td colspan="3"><input type="number" id="s_meals_v"></td>
             </tr>
             <tr>
                 <td class="label-col">Cook Cum Helper Details</td>
@@ -379,22 +375,13 @@
                 <td><input type="number" id="cc_bv_cl" class="readonly" readonly></td>
             </tr>
             <tr>
-                <td colspan="4" style="background: #f9f9f9; font-weight: bold; text-align: left; height: 18px; font-size: 9pt;">Class I-IV:</td>
+                <td colspan="4" style="background: #f9f9f9; font-weight: bold; text-align: left; height: 18px; font-size: 9pt;">Class I-V:</td>
             </tr>
             <tr>
                 <td><input type="number" id="cc_iv_op" oninput="calcCC()"></td>
                 <td><input type="number" id="cc_iv_rc" oninput="calcCC()"></td>
                 <td><input type="number" id="cc_iv_ex" oninput="calcCC()"></td>
                 <td><input type="number" id="cc_iv_cl" class="readonly" readonly></td>
-            </tr>
-            <tr>
-                <td colspan="4" style="background: #f9f9f9; font-weight: bold; text-align: left; height: 18px; font-size: 9pt;">Class V:</td>
-            </tr>
-            <tr>
-                <td><input type="number" id="cc_v_op" oninput="calcCC()"></td>
-                <td><input type="number" id="cc_v_rc" oninput="calcCC()"></td>
-                <td><input type="number" id="cc_v_ex" oninput="calcCC()"></td>
-                <td><input type="number" id="cc_v_cl" class="readonly" readonly></td>
             </tr>
         </tbody>
     </table>
@@ -420,22 +407,13 @@
                 <td><input type="number" id="ri_bv_cl" class="readonly" readonly></td>
             </tr>
             <tr>
-                <td colspan="4" style="background: #f9f9f9; font-weight: bold; text-align: left; height: 18px; font-size: 9pt;">Class I-IV:</td>
+                <td colspan="4" style="background: #f9f9f9; font-weight: bold; text-align: left; height: 18px; font-size: 9pt;">Class I-V:</td>
             </tr>
             <tr>
                 <td><input type="number" id="ri_iv_op" oninput="calcRice()"></td>
                 <td><input type="number" id="ri_iv_rc" oninput="calcRice()"></td>
                 <td><input type="number" id="ri_iv_ex" oninput="calcRice()"></td>
                 <td><input type="number" id="ri_iv_cl" class="readonly" readonly></td>
-            </tr>
-            <tr>
-                <td colspan="4" style="background: #f9f9f9; font-weight: bold; text-align: left; height: 18px; font-size: 9pt;">Class V:</td>
-            </tr>
-            <tr>
-                <td><input type="number" id="ri_v_op" oninput="calcRice()"></td>
-                <td><input type="number" id="ri_v_rc" oninput="calcRice()"></td>
-                <td><input type="number" id="ri_v_ex" oninput="calcRice()"></td>
-                <td><input type="number" id="ri_v_cl" class="readonly" readonly></td>
             </tr>
         </tbody>
     </table>
@@ -684,9 +662,9 @@
         }
     }
 
-    // --- 4. CALCULATIONS (Bal Vatika, Class I-IV, Class V) ---
+    // --- 4. CALCULATIONS (Bal Vatika, Class I-V) ---
     function calcCC() {
-        ['bv', 'iv', 'v'].forEach(grp => {
+        ['bv', 'iv'].forEach(grp => {
             let op = parseFloat(document.getElementById(`cc_${grp}_op`).value) || 0;
             let rc = parseFloat(document.getElementById(`cc_${grp}_rc`).value) || 0;
             let ex = parseFloat(document.getElementById(`cc_${grp}_ex`).value) || 0;
@@ -696,7 +674,7 @@
     }
 
     function calcRice() {
-        ['bv', 'iv', 'v'].forEach(grp => {
+        ['bv', 'iv'].forEach(grp => {
             let op = parseFloat(document.getElementById(`ri_${grp}_op`).value) || 0;
             let rc = parseFloat(document.getElementById(`ri_${grp}_rc`).value) || 0;
             let ex = parseFloat(document.getElementById(`ri_${grp}_ex`).value) || 0;
@@ -772,22 +750,23 @@
             vCost = (vMT * costRate).toFixed(2);
         }
 
+        let totalIvMeals = pMT + vMT;
+        let totalIvRice = ((parseFloat(pRice) || 0) + (parseFloat(vRice) || 0)).toFixed(2);
+        let totalIvCost = ((parseFloat(pCost) || 0) + (parseFloat(vCost) || 0)).toFixed(2);
+
         document.getElementById('s_days_served').value = cookDays || '';
         document.getElementById('s_meals_bv').value = bvMT || '';
-        document.getElementById('s_meals_iv').value = pMT || '';
-        document.getElementById('s_meals_v').value = vMT || '';
+        document.getElementById('s_meals_iv').value = totalIvMeals || '';
         document.getElementById('ri_bv_ex').value = bvRice;
-        document.getElementById('ri_iv_ex').value = pRice;
-        document.getElementById('ri_v_ex').value = vRice;
+        document.getElementById('ri_iv_ex').value = totalIvRice;
         document.getElementById('cc_bv_ex').value = bvCost;
-        document.getElementById('cc_iv_ex').value = pCost;
-        document.getElementById('cc_v_ex').value = vCost;
+        document.getElementById('cc_iv_ex').value = totalIvCost;
 
         calcCC();
         calcRice();
         saveData();
 
-        alert(`✅ Imported successfully from 5+PP Form C!\n\n• Days Served: ${cookDays}\n• Bal Vatika: ${bvMT} meals | ${bvRice} kg | ₹${bvCost}\n• Class I–IV: ${pMT} meals | ${pRice} kg | ₹${pCost}\n• Class V: ${vMT} meals | ${vRice} kg | ₹${vCost}`);
+        alert(`✅ Imported successfully from 5+PP Form C!\n\n• Days Served: ${cookDays}\n• Bal Vatika: ${bvMT} meals | ${bvRice} kg | ₹${bvCost}\n• Class I–V: ${totalIvMeals} meals | ${totalIvRice} kg | ₹${totalIvCost}`);
     }
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         window.addEventListener('load', function() {
